@@ -838,3 +838,63 @@ found none that passes; no new method. Seed 0 throughout.
   - gptq_p8 2-bit (21.2 KB): 0.902 / 0.732 / 0.856 / 0.879 / 0.832, mean 0.840 (0.863 on folds 0 / 2 / 4).
 - **2-bit maxima (QAT + fmkd p8, 20 ep), folds 0 / 2 / 4:** lr 3e-5 0.861, lr 1e-4 0.837, lr 3e-4 0.840; per-fold best
   0.875. lr 3e-5 on 5 folds: 0.875 / 0.734 / 0.877 / 0.818 / 0.831 = 0.827 (gptq_p8 0.840). None is ≥ 0.05 above gptq_p8, so the 2-bit cell fails.
+
+## gap-study-v7/ (2026-11-28 evening, Ansel; run log and rules `gap_study_v7/RUNS.md`; no new method)
+Two settings v3–v6 never measured: time-resolved explanations (T, re-analysis of cached SHAP) and activation
+quantization (Q). Inner val only.
+
+### [time-resolved/gap-study-v7-time-resolved-lci-all-models-per-fold.csv](gap-study-v7/time-resolved/gap-study-v7-time-resolved-lci-all-models-per-fold.csv)
+- What: `lci_indep` and seed-0 LCI of all 831 v3–v6 models (5 folds) on segments of s = 16 / 8 / 4 / 2 / 1 samples
+  (48 / 96 / 192 / 384 / 768 features, k = 10 / 20 / 40 / 80 / 160), from the raw SHAP cache; the original's ceiling
+  per resolution; the model's saved metadata (F1, accuracy, 48-feature lci_indep).
+- Check: s = 16 reproduces the saved lci_indep (max |diff| 1e-9). Ceiling (mean over folds): 0.932 / 0.923 / 0.905 /
+  0.900 / 0.905.
+
+### [time-resolved/gap-study-v7-time-resolved-decision-per-size-group.csv](gap-study-v7/time-resolved/gap-study-v7-time-resolved-decision-per-size-group.csv), [-lci-per-model-fold-mean.csv](gap-study-v7/time-resolved/gap-study-v7-time-resolved-lci-per-model-fold-mean.csv)
+- What: per size group and resolution, y = best existing method, x = best model incl. oracles, x − y with fold-paired
+  CI, residual u − y, rule-1 verdict.
+- **Verdict T: no gap.** Primary s = 4 (192 features), x − y: 80 % 0.038 (CI low −0.005, x = capfit oracle), 90 %
+  0.008, all other groups 0 (the best method is the best model).
+- Residual to the ceiling roughly doubles from 48 to 192 features: 70 % 0.052 → 0.108; 80 % 0.066 → 0.120; 90 % 0.087
+  → 0.172; 3-bit 0.007 → 0.035; 2-bit 0.093 → 0.170; width-20 student 0.056 → 0.155. No model recovers it.
+- Secondary s = 1, 90 %: x − y 0.061 (4/4 folds) with x = capfit oracle; cannot create a gap (rule 3).
+
+### activation-quant/gap-study-v7-actquant-validation-tinyhar-fold0-Ansel-{aq,qat}-{models,per-subject-lci,history}.csv, -config.json
+- What: candidate Q fold-0 screen (seed 0): activation fake quantization (W8A8 / W8A4 / W4A4) with one-shot ranges
+  (minmax, pct, mse, kl) and QAT + fmkd (20 ep, lr 1e-4) from the kl start; F1, accuracy, lci_indep, occlusion, cal_kl.
+- lci_indep (ceiling 0.945): W8A8 kl 0.976, minmax 0.975, QAT 0.929; W8A4 kl 0.885, mse / pct 0.842, minmax 0.548,
+  QAT 0.884; W4A4 kl 0.883, mse 0.842, pct 0.838, minmax 0.571, QAT 0.789.
+- F1 (original 0.818): W8A8 0.82; W8A4 kl 0.788, QAT 0.752; W4A4 kl 0.765, QAT 0.774; minmax at A4 0.55.
+
+### [activation-quant/gap-study-v7-actquant-screen-per-setting-fold.csv](gap-study-v7/activation-quant/gap-study-v7-actquant-screen-per-setting-fold.csv)
+- **Verdict Q: stop, no gap.** x − y (QAT − best one shot): W8A8 −0.047, W8A4 −0.001, W4A4 −0.094; occlusion agrees
+  (−0.09 to −0.15). W8A8 is lossless; at A4 the best one shot stays 0.06 below the ceiling (capacity residual).
+
+## tradeoff-study/ (2026-11-28 evening, Ansel; code + pre-registration `tradeoff_study/README.md`; no new method adopted)
+Trade-off: at 80 % one-shot pruning, the most explanation-preserving method costs older adults accuracy.
+
+### diagnosis/tradeoff-diagnosis-tinyhar-fold{0..4}-{models, per-subject-test, per-class-test}.csv, -models-all-folds-joined.csv, -summary-per-model.csv, -signal-correlations.csv, -older-per-class-recall.csv
+- What: every saved 80 / 90 % v3–v5 checkpoint (71 per fold), inference only: test accuracy per subject / class
+  (HARTH test, HAR70+), HARTH-only signals (inner-val accuracy, calibration / training-subject KL, accuracy and KL
+  under stretch+scale / rotation / older-like shifts of inner val), joined with validation LCI.
+- Key numbers (test, subject level, fold-matched; Δ older accuracy vs original 0.763, subjects worse of 18):
+  AKL (v5 test LCI 0.858) **−2.3 pt, 18/18, p < 1e-4**; OBC5X (0.827) +0.4 (9/18, n.s.); OBC (0.834) −0.4 (n.s.);
+  FMKD from AKL (val LCI 0.864) −0.2 (8/18, n.s.); FMKD +1.3; CAP +3.1. AKL − FMKD: LCI +0.021 (p = 0.003), older
+  accuracy −3.6 pt (18/18, p < 1e-4), general −0.3 (n.s.).
+- All high-LCI non-uniform allocations (a2–a5, val LCI 0.84–0.875) lose 1.7–3.2 pt older accuracy (15–18/18 worse).
+- Cause: older walking recall 0.612 → 0.578 (to shuffling / stairs down), sitting 0.957 → 0.933. OBC5X keeps walking
+  (0.635) but loses stairs up (older 0.426 → 0.289, general 0.856 → 0.769).
+- Best HARTH-only predictor of the older loss among one-shot models (within-fold Spearman): Δ older-like shift
+  accuracy 0.80 (allocations only 0.61), stretch+scale 0.79 (0.58), inner-val accuracy 0.62 (0.49); calibration KL
+  −0.08 (0.09).
+
+### validation/tradeoff-validation-tinyhar-fold{0..4}-Ansel-f{k}-{candidates, models, per-subject-lci}.csv, -config.json, -all-candidates.csv, -per-fold.csv, -summary-per-variant.csv, -decision.json
+- What: step 2 (pre-registered): KL-chosen allocation with 5× / blended / augmented (aug4, aug4ns) calibration
+  (7 allocations each, 140 candidates) and 4 refit-only controls on AKL's masks; inner-val LCI_indep, occlusion,
+  accuracy, shift accuracy.
+- Key numbers (5 folds; LCI_indep / Δ stretch+scale accuracy): AKL 0.865 / −0.79 pt; OBC5X 0.846 / +0.74;
+  akl_cal5x 0.856 / −0.54; **akl_mixcal 0.876** / −0.76; akl_aug4 0.854 / −0.61; akl_aug4ns 0.854 / −0.91; refit on
+  5× / aug4 0.872 / −0.63, −0.62; damp 0.1 0.861 / −0.79; damp 1 0.710 / −4.69; FMKD from AKL 0.864 / −0.44.
+- **Decision: no variant passes (shift ≥ +0.44 pt); stop, test not run.** Uniform allocation gains +0.75 to +0.87
+  pt shift accuracy with every calibration set, every non-uniform allocation loses: the allocation, not the
+  calibration data or the refit, sets the older-adult cost.
