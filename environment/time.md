@@ -419,3 +419,15 @@ Not measured yet; replace with the real times after the runs.
   - QAT + fmkd, 2 bits, 20 epochs: 18–32 s per epoch, 550–710 s.
   - Scoring (SHAP seeds 0 + 1 + occlusion, 150 windows, CUDA): ≈ 70–90 s.
   - Smoke runs: 5–15 s each. Analysis: seconds.
+- Gap study v7 (`gap_study_v7`, Ansel, 2026-11-28 evening):
+  - Candidate T re-analysis (`timeres`, CPU): ≈ 30 s per fold (≈ 165 models, 5 resolutions); 2.5 min for 5 folds.
+  - Candidate Q CUDA smoke: 19 s. Estimate for the fold-0 screen (two workers): 12 one-shot models at ≈ 1.5 min
+    (build seconds + scoring 70–90 s) and 3 QAT + fmkd runs at ≈ 10–12 min each ≈ 45–60 min wall.
+  - Measured (fold-0 screen, two workers on the 3050 Ti, 18:19 → 18:49, 30 min wall): one-shot model 85–123 s
+    (build 0.2–5 s, scoring the rest); QAT + fmkd 20 epochs 392–568 s + scoring ≈ 70–110 s (458–677 s per model).
+- Trade-off study (`tradeoff_study`, Ansel, 2026-11-28 evening):
+  - Step 1 diagnosis (inference only, CUDA): ≈ 2 s per model (test + training + shifted inner-val windows), 71 models
+    per fold, ≈ 12 min for 5 folds. Analysis: seconds.
+  - Step 2 validation (5 CPU workers × 3 threads): OBC + full refit per allocation 60–75 s on ≈ 980 × 2–5 windows;
+    SHAP scoring (seeds 0 + 1 + occlusion) ≈ 2.5–3 min per model with 5 workers; 28 builds + 8 scored models per fold
+    = 2,550–2,600 s per fold, 44 min wall for 5 folds in parallel. Smoke: 57 s.

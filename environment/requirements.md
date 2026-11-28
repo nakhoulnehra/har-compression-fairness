@@ -505,3 +505,40 @@ python -m pytest gap_study_v6/test_v6.py -q   # 3 checks: width-28 slice = origi
 ```
 Checkpoints (local, git-ignored): `data/processed/har/checkpoints/gap-study-v6/`; attributions
 `data/processed/har/gap-study-v6/attributions/`. Needs v5's validation CSVs (for the KL-decoupling fit).
+
+## Gap study v7 (2026-11-28 evening, Ansel; `gap_study_v7/`; no new method)
+Rules written before any result: `gap_study_v7/RUNS.md`. Reuses `gap_study_v3.confirm` (scoring),
+`gap_study_v5.run_v5.output_kl`, `gap_study_v6.quant_v6` (GPTQ, QAT + fmkd).
+```
+# tests and smoke
+python -m pytest gap_study_v7/test_v7.py -q   # 5 checks: identity before calibration, 8-bit close, deepcopy / state, STE gradient, k per resolution
+$env:PYTHONPATH = "bit-reduction-test"
+python -m gap_study_v7.run_v7 --folds 0 --stages ref aq:8:8 aq:4:4 aqat:4:4:1:1e-4 --smoke --device cuda --out <scratch>/v7q-smoke
+# candidate T: time-resolved LCI from the SHAP cache (CPU, ≈ 30 s per fold; ran 2026-11-28 18:14)
+python -m gap_study_v7.timeres
+python -m gap_study_v7.analyze_timeres
+# candidate Q: fold-0 screen, two workers on one GPU (ran 2026-11-28 18:19 -> 18:49, launched by us)
+python -u -m gap_study_v7.run_v7 --folds 0 --stages ref aq:8:8 aq:8:4 aq:4:4 aqat:8:4:20:1e-4 --device cuda --worker aq --machine-name Ansel --resume
+python -u -m gap_study_v7.run_v7 --folds 0 --stages aqat:4:4:20:1e-4 aqat:8:8:20:1e-4 --device cuda --worker qat --machine-name Ansel --resume
+python -m gap_study_v7.analyze_q   # screen table
+```
+Needs the SHAP cache (`data/processed/har/shap-cache/bit-reduction-test/`) and the v3–v6 attribution files
+(`data/processed/har/gap-study-v*/attributions/`) on the same machine (Ansel). Checkpoints:
+`data/processed/har/checkpoints/gap-study-v7/`.
+
+## Trade-off study (2026-11-28 evening, Ansel; `tradeoff_study/`; pre-registration in `tradeoff_study/README.md`)
+Reuses `bitred.context` (windows), `gap_study_v3.confirm` (scoring), `gap_study_v3.baselines` (full refit),
+`gap_study_v4.run_v4.blend`, `gap_study_v5.baselines_v5` (OBC, allocations), `har.augment`.
+```
+$env:PYTHONPATH = "bit-reduction-test"
+# step 1 diagnosis: inference only on the saved v3-v5 checkpoints (GPU, ran 19:05 -> 19:17)
+python -m tradeoff_study.diagnose --folds 0 --smoke --device cuda          # smoke -> results/tradeoff-study-smoke/ (deleted after the check)
+python -m tradeoff_study.diagnose --folds 0 1 2 3 4 --device cuda
+python -m tradeoff_study.analyze_diagnosis
+# step 2 validation: 5 workers, one per fold, CPU 3 threads each (ran 19:52 -> 20:36)
+python -m tradeoff_study.run_oneshot --folds 0 --smoke --device cpu --threads 4 --worker smoke --out <scratch>/smoke-ts --variants akl_aug4 refit
+python -u -m tradeoff_study.run_oneshot --folds <k> --device cpu --threads 3 --worker f<k> --resume
+python -m tradeoff_study.analyze_validation
+```
+Needs the v3–v5 checkpoints (`data/processed/har/checkpoints/gap-study*/`), v5's validation CSVs and the
+bit-reduction SHAP cache on the same machine (Ansel). New checkpoints: `data/processed/har/checkpoints/tradeoff-study/`.

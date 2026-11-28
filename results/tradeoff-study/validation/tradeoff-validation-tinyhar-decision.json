@@ -1,0 +1,10 @@
+{
+  "selected": null,
+  "selected_is_existing": null,
+  "thresholds": {
+    "lci_indep_min": 0.8552524292732092,
+    "d_stretchscale_acc_min": 0.0044395324629495055,
+    "accuracy_min": 0.9184507267845194
+  },
+  "passing": []
+}
