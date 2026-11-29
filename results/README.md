@@ -944,3 +944,37 @@ link to segment attribution error); **PAM** = T in the mask choice only. HARTH i
 - 70 % validation (seed 0, P vs PA only, screen): P 0.908, PA 0.898 → no gain near the ceiling.
 - 90 % validation, round 3: PAM (tangent rows in the mask choice only) 0.799 vs PA 0.798 (11 / 15 higher), occlusion
   0.689 vs 0.665, accuracy −0.47 pt → not adopted (accuracy guard −0.3 pt).
+
+## paper-final/ (2026-11-29, plan v3 `plan/paper-runs-plan.pdf`, commands `paper_study/RUNS.md`)
+Final paper runs. P = our pipeline (blended calibration → asymmetric interleaved OBC + refit → KL-chosen layer
+budget). Folds 0–1 on Ansel (3050) done; folds 2–4 on uni-2080 pending. Numbers below are folds 0–1 only, until
+`paper_study.analyze_paper` runs on all 5 folds.
+
+### validation/paper-final-validation-tinyhar-fold{0,1}-Ansel-{pipe,abl,base,ftB}{k}-{models, candidates, candidate-lci, per-subject-lci}.csv, -config.json
+- What: HARTH inner val, folds 0–1, seeds 0–2 (bounds and Park: seed 0). pipe = P at 50/70/80/90 % with all 7
+  budgets scored; abl = table-4 ablations; base = Wanda / magnitude / OBC / SparseGPT (+ refit); ftB = Setting B.
+- Key numbers (mean lci_indep over 2 folds × seeds; original 0.930):
+  - P: 50 % 0.924, 70 % 0.895, **80 % 0.824, 90 % 0.730**. Wanda: 0.909 / 0.826 / 0.679 / 0.576. Magnitude:
+    0.912 / 0.843 / 0.685 / 0.517. OBC (equal cuts) 80 / 90 %: 0.757 / 0.597. SparseGPT: 0.599 / 0.391.
+  - Ablations 80 / 90 %: no blend 0.812 / 0.723; equal cuts 0.830 / 0.703; magnitude masks 0.749 / 0.587; no refit
+    0.826 / 0.652; 64 / 256 windows (80 %) 0.803 / 0.830; plain OBC 70 % 0.904 (P 0.895).
+  - Setting B 80 / 90 %: **P + KD 0.874 / 0.852**; LAMP + KD 0.810 / 0.729; magnitude + KD 0.782 / 0.685;
+    Park 80 % 0.777; Park (9A) 90 % 0.695; bounds of P + KD: ub 0.870 / 0.854, lb 0.798 / 0.689.
+
+### test/paper-final-test-tinyhar-{A,extra,B}-fold{0,1}-per-subject.csv (held-out, 22 HARTH + 18 HAR70+ subjects)
+- What: every validation model of folds 0–1 (71 per fold: set A 40, extra 15, B 16) scored per subject and group:
+  LCI_indep, ceiling, occlusion LCI, accuracy, F1. Written by `paper_study.heldout`; logs in `test/logs/`.
+- Key numbers, FA-LCI (worse group), mean of seeds 0–2, fold 0 / fold 1 (ceiling 0.927 / 0.882):
+  - 80 %: **P 0.870 / 0.780**; Wanda 0.719 / 0.665; magnitude 0.765 / 0.657.
+  - 90 %: **P 0.795 / 0.695**; Wanda 0.679 / 0.548; magnitude 0.593 / 0.535. Older accuracy 90 %: P 75.5 / 80.2 %
+    (original 76.2 / 81.2), Wanda 65.8 / 71.9, magnitude 59.6 / 68.5.
+  - 70 / 50 % (seed 0, general / older LCI): fold 0 70 % P 0.923 / 0.906 vs Wanda 0.914 / 0.877; **fold 0 50 %
+    baselines higher (Wanda 0.948 / 0.917, P 0.909 / 0.915)**; fold 1 P best at both.
+  - Extra (seed 0, 80 / 90 %): OBC 0.835 / 0.708 (f0), 0.768 / 0.576 (f1); SparseGPT 0.663 / 0.533, 0.631 / 0.363.
+  - Ablations (seed 0, vs P 0.865 / 0.774 at 80 %, 0.808 / 0.684 at 90 %): at 90 % every removal loses (no blend
+    0.802 / 0.662, equal cuts 0.747 / 0.665, no refit 0.777 / 0.655, magnitude masks 0.623 / 0.564); at 80 % most
+    within 0.01 (equal cuts 0.868 / 0.766). 64 / 256 windows at 80 %: 0.849 / 0.773, 0.869 / 0.761.
+  - Setting B: **P + KD 80 % 0.874 / 0.784, 90 % 0.854 / 0.761** (3 seeds); seed 0 80 %: LAMP + KD 0.854 / 0.734,
+    magnitude + KD 0.847 / 0.723, Park 0.775 / 0.680; 90 %: LAMP + KD 0.810 / 0.649, magnitude + KD 0.775 / 0.549,
+    Park (9A) 0.756 / 0.584. Older accuracy after KD at 80 / 90 %: P 75.6 / 75.4 % (f0), 81.5 / 81.7 % (f1) =
+    original level.

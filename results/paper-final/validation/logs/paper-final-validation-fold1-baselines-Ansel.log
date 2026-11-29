@@ -1,0 +1,62 @@
+    SHAP cache hit bitred-fold1-eval-original-2facaec8b31f39b9.npz
+    SHAP cache hit bitred-fold1-cal-original-47c2adeaf2011412.npz
+fold 1: train 55552 windows (15 subjects); calibration 967 training windows, LCI-calibration subset 140; inner val ['S014', 'S018', 'S024']: F1 windows 6163, explain 150; tau_k 0.5827, ceiling 0.8924; original SHAP 0.0 s
+fold 1 original: F1 0.807 acc 0.911 ceiling 0.914
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-80pct-seed0-2547931cc654c2dd.npz
+fold 1 wanda_fullrecon-80pct-seed0: F1 0.734 acc 0.884 indep 0.606 occ 0.616 cal_kl 0.0885 nnz 12095 [103s, total 116s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-80pct-seed1-fe0ddbabb8c1ffb9.npz
+fold 1 wanda_fullrecon-80pct-seed1: F1 0.738 acc 0.883 indep 0.614 occ 0.528 cal_kl 0.0937 nnz 12095 [104s, total 220s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-80pct-seed2-aff8d9f9cb011b33.npz
+fold 1 wanda_fullrecon-80pct-seed2: F1 0.737 acc 0.881 indep 0.601 occ 0.547 cal_kl 0.0984 nnz 12095 [105s, total 325s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-80pct-seed0-a788cbfd94b09320.npz
+fold 1 l1_fullrecon-80pct-seed0: F1 0.769 acc 0.902 indep 0.653 occ 0.547 cal_kl 0.0839 nnz 12095 [86s, total 411s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-80pct-seed1-3c211a23d422ab53.npz
+fold 1 l1_fullrecon-80pct-seed1: F1 0.754 acc 0.893 indep 0.585 occ 0.547 cal_kl 0.1057 nnz 12095 [90s, total 501s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-80pct-seed2-e4afc3432e336291.npz
+fold 1 l1_fullrecon-80pct-seed2: F1 0.747 acc 0.893 indep 0.597 occ 0.564 cal_kl 0.0928 nnz 12095 [83s, total 584s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-90pct-seed0-6ca22024533a9125.npz
+fold 1 wanda_fullrecon-90pct-seed0: F1 0.629 acc 0.831 indep 0.495 occ 0.400 cal_kl 0.3449 nnz 6821 [97s, total 681s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-90pct-seed1-a3ab9e5267456203.npz
+fold 1 wanda_fullrecon-90pct-seed1: F1 0.693 acc 0.891 indep 0.484 occ 0.369 cal_kl 0.4162 nnz 6821 [98s, total 779s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-90pct-seed2-71fae9e6ad4a9f20.npz
+fold 1 wanda_fullrecon-90pct-seed2: F1 0.693 acc 0.885 indep 0.495 occ 0.412 cal_kl 0.4681 nnz 6821 [98s, total 877s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-90pct-seed0-af5a5ceeee24e8c8.npz
+fold 1 l1_fullrecon-90pct-seed0: F1 0.654 acc 0.847 indep 0.484 occ 0.413 cal_kl 0.3467 nnz 6821 [88s, total 965s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-90pct-seed1-374f86f225f9a768.npz
+fold 1 l1_fullrecon-90pct-seed1: F1 0.656 acc 0.840 indep 0.461 occ 0.389 cal_kl 0.4593 nnz 6821 [83s, total 1048s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-90pct-seed2-ded5990636bcb886.npz
+fold 1 l1_fullrecon-90pct-seed2: F1 0.645 acc 0.798 indep 0.472 occ 0.360 cal_kl 0.2830 nnz 6821 [88s, total 1136s]
+    SHAP cache hit bitred-fold1-eval-pf3-obc_fullrecon-80pct-seed0-ccdcb53113a53456.npz
+fold 1 obc_fullrecon-80pct-seed0: F1 0.780 acc 0.904 indep 0.705 occ 0.622 cal_kl 0.0443 nnz 12095 [66s, total 1202s]
+    SHAP cache hit bitred-fold1-eval-pf3-obc_fullrecon-80pct-seed1-b66bc03380aff5d1.npz
+fold 1 obc_fullrecon-80pct-seed1: F1 0.785 acc 0.903 indep 0.685 occ 0.657 cal_kl 0.0412 nnz 12095 [67s, total 1269s]
+    SHAP cache hit bitred-fold1-eval-pf3-obc_fullrecon-80pct-seed2-47d739ad171f230d.npz
+fold 1 obc_fullrecon-80pct-seed2: F1 0.786 acc 0.904 indep 0.690 occ 0.663 cal_kl 0.0340 nnz 12095 [69s, total 1338s]
+    SHAP cache hit bitred-fold1-eval-pf3-sparsegpt_fullrecon-80pct-seed0-f607ca98815cfe78.npz
+fold 1 sparsegpt_fullrecon-80pct-seed0: F1 0.722 acc 0.877 indep 0.560 occ 0.462 cal_kl 0.1383 nnz 12095 [59s, total 1397s]
+    SHAP cache hit bitred-fold1-eval-pf3-sparsegpt_fullrecon-80pct-seed1-66026f3f86204c23.npz
+fold 1 sparsegpt_fullrecon-80pct-seed1: F1 0.719 acc 0.876 indep 0.541 occ 0.453 cal_kl 0.1363 nnz 12095 [64s, total 1461s]
+    SHAP cache hit bitred-fold1-eval-pf3-sparsegpt_fullrecon-80pct-seed2-af48154d0a121f92.npz
+fold 1 sparsegpt_fullrecon-80pct-seed2: F1 0.714 acc 0.872 indep 0.576 occ 0.474 cal_kl 0.1386 nnz 12095 [65s, total 1526s]
+    SHAP cache hit bitred-fold1-eval-pf3-obc_fullrecon-90pct-seed0-16143c871ea383b5.npz
+fold 1 obc_fullrecon-90pct-seed0: F1 0.616 acc 0.809 indep 0.511 occ 0.395 cal_kl 0.5654 nnz 6821 [64s, total 1590s]
+    SHAP cache hit bitred-fold1-eval-pf3-obc_fullrecon-90pct-seed1-90a14df2d097ac92.npz
+fold 1 obc_fullrecon-90pct-seed1: F1 0.631 acc 0.826 indep 0.487 occ 0.343 cal_kl 0.5674 nnz 6821 [70s, total 1660s]
+    SHAP cache hit bitred-fold1-eval-pf3-obc_fullrecon-90pct-seed2-239a6626ce9e9edd.npz
+fold 1 obc_fullrecon-90pct-seed2: F1 0.624 acc 0.836 indep 0.521 occ 0.444 cal_kl 0.6125 nnz 6821 [67s, total 1727s]
+    SHAP cache hit bitred-fold1-eval-pf3-sparsegpt_fullrecon-90pct-seed0-4ca6b5291be10169.npz
+fold 1 sparsegpt_fullrecon-90pct-seed0: F1 0.540 acc 0.752 indep 0.280 occ 0.160 cal_kl 0.6075 nnz 6821 [61s, total 1788s]
+    SHAP cache hit bitred-fold1-eval-pf3-sparsegpt_fullrecon-90pct-seed1-58e072fb8af022a7.npz
+fold 1 sparsegpt_fullrecon-90pct-seed1: F1 0.548 acc 0.743 indep 0.283 occ 0.212 cal_kl 0.6979 nnz 6821 [65s, total 1853s]
+    SHAP cache hit bitred-fold1-eval-pf3-sparsegpt_fullrecon-90pct-seed2-4f6f6b607be35dbc.npz
+fold 1 sparsegpt_fullrecon-90pct-seed2: F1 0.518 acc 0.726 indep 0.259 occ 0.180 cal_kl 0.7806 nnz 6821 [61s, total 1914s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-70pct-seed0-23acb46dc8ab680b.npz
+fold 1 wanda_fullrecon-70pct-seed0: F1 0.787 acc 0.901 indep 0.706 occ 0.704 cal_kl 0.0135 nnz 17365 [92s, total 2006s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-70pct-seed1-9cec268c22962a87.npz
+fold 1 wanda_fullrecon-70pct-seed1: F1 0.798 acc 0.906 indep 0.742 occ 0.705 cal_kl 0.0172 nnz 17365 [88s, total 2094s]
+    SHAP cache hit bitred-fold1-eval-pf3-wanda_fullrecon-70pct-seed2-1a07e049349aae3f.npz
+fold 1 wanda_fullrecon-70pct-seed2: F1 0.785 acc 0.901 indep 0.723 occ 0.703 cal_kl 0.0137 nnz 17365 [90s, total 2185s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-70pct-seed0-13514e0e0d2cd2dd.npz
+fold 1 l1_fullrecon-70pct-seed0: F1 0.787 acc 0.904 indep 0.747 occ 0.774 cal_kl 0.0127 nnz 17365 [80s, total 2265s]
+    SHAP cache hit bitred-fold1-eval-pf3-l1_fullrecon-70pct-seed1-1ecffd925a1da5dc.npz
+fold 1 l1_fullrecon-70pct-seed1: F1 0.787 acc 0.903 indep 0.772 occ 0.753 cal_kl 0.0160 nnz 17365 [76s, total 2341s]

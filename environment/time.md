@@ -459,3 +459,10 @@ Not measured yet; replace with the real times after the runs.
     fold: validation ≈ 4.5–5.5 h wall on the 3050, ≈ 5–7 h on the 2080 (CPU-dependent). Held-out test: 71 models per
     fold at ≈ 4–5 min ≈ 5–6 h per fold, folds in parallel. Replace with measured times after the runs (`seconds_total`,
     `build_seconds`, `score_seconds`, `ft_seconds` columns).
+- Paper runs, plan v3, measured (Ansel, folds 0–1):
+  - Validation block (8 workers, 2 threads each, ≈ 12:05 → 20:00 incl. resumes): pipeline 5465 s (fold 0) / 7509 s
+    (fold 1); ablations 7963 s / 3029 s + 2347 s; baselines ≈ 2300 s + 680 s per fold; Setting B both folds 8524 s +
+    7538 s. Per model (mean, `seconds_total`): P 243 s (build 164 s, 7 budgets), Wanda 96 s, magnitude 84 s, OBC 67 s,
+    SparseGPT 63 s, P-l1mask 404 s, P + KD 401 s (KD 348 s on the GPU), LAMP + KD 186 s, Park 80 % 1809 s.
+  - Held-out test (2 workers, 4 threads, one per fold, 20:07 → 23:17): 71 models per fold, ≈ 140–200 s per model;
+    set A 40 models 6606 s, extra 15 models 2265 s, B 16 models 2296 s; ≈ 3.1 h per fold (estimate was 5–6 h).
