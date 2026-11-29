@@ -431,3 +431,21 @@ Not measured yet; replace with the real times after the runs.
   - Step 2 validation (5 CPU workers × 3 threads): OBC + full refit per allocation 60–75 s on ≈ 980 × 2–5 windows;
     SHAP scoring (seeds 0 + 1 + occlusion) ≈ 2.5–3 min per model with 5 workers; 28 builds + 8 scored models per fold
     = 2,550–2,600 s per fold, 44 min wall for 5 folds in parallel. Smoke: 57 s.
+- Enhancement study (`enhance_study`, Ansel CPU, 2026-11-29 night; 5 workers × 3 threads, one per fold):
+  - Candidate build (one layer budget, ≈ 980 + 980 blended windows): P (OBC + full refit) 32–36 s; PA (asymmetric
+    interleaved OBC + full refit) 40–75 s; PAT / PATq (+ tangent rows, float64 central differences, 980 path
+    points) 130–145 s; PT 120–140 s. 7 budgets per model.
+  - SHAP scoring (seeds 0 + 1 + occlusion, 150 inner-val windows): 60–90 s per model.
+  - Per (fold, seed) model with 5 parallel workers: P 400–470 s, PA 455–600 s, PAT(q) 1,050–1,160 s
+    (80 % and 90 % alike).
+  - Seed-0 screen (P, PAT, PA, PT, 5 folds): 00:48 → 01:40 (52 min wall). P and PA seeds 1–2: 01:40 → 02:12.
+    PATq seeds 0–2: 02:12 → 03:08. 90 % arm (P, PA, PATq × seeds 0–2): 03:08 → ≈ 05:00.
+  - Re-analyses (CPU, 1 thread, no SHAP): selection proxy on 105 v5 models ≈ 5 min; label-free drift probe
+    ≈ 1–2.5 min per model (48 directions × 400 points, float64).
+  - Held-out test (`gap_study_v4.test_confirm`, one worker next to 5 validation workers): ≈ 12 min per model per fold.
+  - Held-out test with 2–3 test workers and no validation workers: 3–5 min per model per fold (90 % test, folds 1–4,
+    06:00 → 06:16). The 04:59 Windows-update reboot cost ≈ 20 min (relaunch at 05:17 with --resume).
+  - Total night: 00:38 → 06:30 on Ansel (CPU only, GPU unused).
+  - Follow-up 06:54 → 07:50: held-out test of seeds 1–2 (8 models × 5 folds, 5 workers × 3 threads) ≈ 7–8 min per
+    model per fold with 2 validation workers alongside, 55 min wall; 70 % screen (P, PA, seed 0, 2 workers ×
+    2 threads) 52 min wall.

@@ -898,3 +898,49 @@ Trade-off: at 80 % one-shot pruning, the most explanation-preserving method cost
 - **Decision: no variant passes (shift ≥ +0.44 pt); stop, test not run.** Uniform allocation gains +0.75 to +0.87
   pt shift accuracy with every calibration set, every non-uniform allocation loses: the allocation, not the
   calibration data or the refit, sets the older-adult cost.
+
+## enhance-study/ (2026-11-29 night, Ansel; code + rules `enhance_study/README.md`)
+Can the chosen one-shot pipeline P (blended calibration → OBC → full refit → KL-chosen layer budget) be made better?
+Additions tested: **A** = asymmetric, interleaved OBC (masks chosen around the refit's own dense optimum W*; target
+idea from GPTAQ / DuoGPT); **T** = explanation-path tangent rows (ours: slope matching along SHAP paths, Hutchinson
+link to segment attribution error); **PAM** = T in the mask choice only. HARTH inner val, lci_indep (ceiling 0.932).
+
+### enhance-validation-summary-per-variant.csv, enhance-validation-paired-vs-pipeline.csv, enhance-validation-lci-per-fold-seed.csv
+- What: per level × variant means (5 folds × calibration seeds), paired differences vs P over (fold, seed) pairs
+  and inner-val subjects (same-seed LCI), and the per-(fold, seed) table. Written by `enhance_study.analyze`.
+- Key numbers, 80 % (15 pairs): P 0.867 (accuracy 0.924, calibration KL 0.0113); **PA 0.868** (+0.001, 10 / 15 higher,
+  p = 0.36; accuracy +0.2 pt; KL 0.0094); PATq (β 0.25) 0.863; PAT (β 1, seed 0) 0.862; PT 0.851.
+- Key numbers, 90 % (15 pairs): P 0.763 (accuracy 0.908, KL 0.063); **PA 0.798 (+0.035, 12 / 15 higher, p = 0.013;
+  subjects 39 / 45 higher, p = 0.0002; occlusion +0.052; accuracy +1.0 pt; KL 0.035)**; PATq 0.787.
+
+### selection/enhance-selection-proxy-v5-allocation-models.csv, enhance-selection-proxy-summary.csv
+- What: v5's 105 allocation models (80 %, 5 folds × 3 seeds × 7 budgets): can a label-free tangent criterion pick
+  the budget better than output KL? Written by `enhance_study.selection_proxy`.
+- Key numbers (mean lci_indep of the chosen model): KL 0.864; tangent error 0.853; KL on path points 0.864; LCI
+  oracle 0.875 (selection headroom only +0.011). Within-fold Spearman with LCI: −0.75 / −0.75 / −0.77.
+
+### validation/enhance-study-validation-tinyhar-fold{0..4}-Ansel-{s,c,q,n,m}{k}-{candidates, models, per-subject-lci}.csv, -config.json
+- What: raw per-fold files: s = round-1 screen (seed 0: P, PAT, PA, PT, 80 %), c = P / PA seeds 1–2 (80 %),
+  q = PATq seeds 0–2 (80 %), n = P / PA / PATq seeds 0–2 (90 %), m = PAM seeds 0–2 (90 %). Candidates = all 7
+  budgets with label-free probes (own KL, tangent error, shift accuracy).
+- Key numbers: see the summary files above. P seed 0 reproduces the trade-off study's akl_mixcal exactly
+  (0.927 / 0.782 / 0.872 / 0.896 / 0.904).
+
+### test/enhance-test-tinyhar-fold{0..4}-per-subject.csv, enhance-test-summary-per-group-and-model.csv, enhance-test-paired-differences.csv (held-out, once; 22 HARTH test + 18 HAR70+ subjects)
+- What: P vs PA (calibration seed 0) at 80 % and 90 %, subject level (HAR70+ averaged over the 5 folds); LCI_indep,
+  per-subject ceiling, occlusion LCI, accuracy; paired one-sided Wilcoxon over subjects.
+- Key numbers, 80 %: LCI P 0.857 → **PA 0.863** (+0.006, 22 / 40 higher, p = 0.18, n.s.); older 0.844 → 0.856
+  (p = 0.08); FA-LCI 0.844 → 0.856; accuracy 0.833 → 0.838 (+0.45 pt, p = 0.034); ceiling 0.917.
+- Key numbers, 90 %: LCI P 0.762 → **PA 0.804 (+0.041, 35 / 40 subjects higher, p < 1e-4)**; general 0.756 → 0.806
+  (20 / 22), older 0.770 → 0.800 (15 / 18, p = 0.0003); FA-LCI 0.756 → 0.800; occlusion LCI 0.628 → 0.687;
+  accuracy 0.811 → 0.829 (+1.7 pt, p = 0.0003; older +1.3 pt, general +2.1 pt).
+- Mean over calibration seeds 0–2 (`_avg3` labels; seeds 1–2 added 07:00 → 07:50):
+  - 90 %: LCI **0.772 → 0.802 (+0.030, 34 / 40, p < 1e-4)**; accuracy **0.817 → 0.827 (+0.96 pt, p = 0.0006)**; older
+    0.771 → 0.797 (16 / 18); FA-LCI 0.771 → 0.797; occlusion +0.051. Per seed: +0.041 / +0.024 / +0.025.
+  - 80 %: LCI **0.863 → 0.871 (+0.008, 28 / 40, p = 0.007)**; accuracy 0.833 → 0.836 (n.s.); older 0.852 → 0.860
+    (p = 0.02); FA-LCI 0.852 → 0.860. Per seed: +0.006 / +0.008 / +0.010.
+- Per-subject files were written as `gap-study-v4-test-tinyhar-fold{k}-per-subject.csv` by `test_confirm`. They were
+  renamed / merged after the runs (content unchanged; one row per fold × label × group × subject).
+- 70 % validation (seed 0, P vs PA only, screen): P 0.908, PA 0.898 → no gain near the ceiling.
+- 90 % validation, round 3: PAM (tangent rows in the mask choice only) 0.799 vs PA 0.798 (11 / 15 higher), occlusion
+  0.689 vs 0.665, accuracy −0.47 pt → not adopted (accuracy guard −0.3 pt).

@@ -542,3 +542,44 @@ python -m tradeoff_study.analyze_validation
 ```
 Needs the v3–v5 checkpoints (`data/processed/har/checkpoints/gap-study*/`), v5's validation CSVs and the
 bit-reduction SHAP cache on the same machine (Ansel). New checkpoints: `data/processed/har/checkpoints/tradeoff-study/`.
+
+## Enhancement study (2026-11-29 night, Ansel; `enhance_study/`; rules in `enhance_study/README.md`)
+Reuses `paper_study.run_paper` (P, unchanged), `bitred.context`, `gap_study_v3.confirm` (scoring),
+`gap_study_v3.baselines` (unit rows / grams / full refit), `gap_study_v5.baselines_v5` (OBC, allocations),
+`tradeoff_study.run_oneshot` (probe, KL), `har.xgp3.ridge_refit_rows`.
+```
+$env:PYTHONPATH = "bit-reduction-test"
+# smoke (CPU, scratch output; deleted after the check)
+python -m enhance_study.run_enhance --folds 0 --variants P PT PA PAT --seeds 0 --smoke --threads 8 --out <scratch>/smoke1
+python -m enhance_study.run_enhance --folds 0 --variants PATq --seeds 0 --smoke --threads 1 --out <scratch>/smoke2
+# round 1 screen, seed 0 (5 detached workers, one per fold; ran 00:48 -> 01:40)
+python -u -m enhance_study.run_enhance --folds <k> --variants P PAT PA PT --seeds 0 --threads 3 --worker s<k> --resume
+# selection re-analysis of v5's 105 allocation models (CPU, 1 thread, 00:51 -> 00:56)
+python -u -m enhance_study.selection_proxy --threads 1
+# round 2: seeds 1-2 of P and PA (01:40 -> 02:12), then PATq seeds 0-2 chained per fold
+python -u -m enhance_study.run_enhance --folds <k> --variants P PA --seeds 1 2 --threads 3 --worker c<k> --resume
+python -u -m enhance_study.run_enhance --folds <k> --variants PATq --seeds 0 1 2 --threads 3 --worker q<k> --resume
+python -m enhance_study.analyze
+```
+Safety net while the runs went: a detached watchdog script (on battery below 15 % it stopped the workers and
+hibernated; the runs resume with `--resume`; removed after the runs). Checkpoints: `data/processed/har/checkpoints/enhance-study/`
+(per-candidate in `cand/`). Needs the bit-reduction SHAP cache and v5's validation CSVs on the same machine (Ansel).
+```
+# 90 % arm (chained per fold after q<k>; 03:08 -> 05:28, interrupted by the 04:59 reboot and resumed)
+python -u -m enhance_study.run_enhance --folds <k> --variants P PA PATq --seeds 0 1 2 --level 0.9 --threads 3 --worker n<k> --resume
+# round 3: PAM (tangent rows in the mask choice only), 90 %, seeds 0-2 (relaunched 05:17)
+python -m enhance_study.run_enhance --folds 0 --variants PA PAM --seeds 0 --level 0.9 --smoke --threads 1 --out <scratch>/smoke4
+python -u -m enhance_study.run_enhance --folds <k> --variants PAM --seeds 0 1 2 --level 0.9 --threads 3 --worker m<k> --resume
+# label-free probes (CPU, fold 0, training windows only)
+python -u -m enhance_study.lstm_fix_probe --fold 0 --cands P-80pct-seed0-a5 --threads 1      # drift_probe.drift on refit variants
+# held-out test, once per decided pair (ck = data/processed/har/checkpoints/enhance-study)
+python -u -m gap_study_v4.test_confirm --folds 0 1 2 3 4 --threads 3 --resume --out results/enhance-study/test --models ENH_P80=<ck>/fold{k}-Ansel-P-80pct-seed0.pt ENH_PA80=<ck>/fold{k}-Ansel-PA-80pct-seed0.pt
+python -u -m gap_study_v4.test_confirm --folds <k> --threads 3 --resume --out results/enhance-study/test --models ENH_P90=<ck>/fold{k}-Ansel-P-90pct-seed0.pt ENH_PA90=<ck>/fold{k}-Ansel-PA-90pct-seed0.pt
+python -m enhance_study.analyze_test --pairs ENH_PA80:ENH_P80 ENH_PA90:ENH_P90
+```
+```
+# follow-up: held-out test of calibration seeds 1-2 (one worker per fold), 70 % screen, three-seed analysis
+python -u -m gap_study_v4.test_confirm --folds <k> --threads 3 --resume --out results/enhance-study/test --models ENH_P90_s1=<ck>/fold{k}-Ansel-P-90pct-seed1.pt ENH_PA90_s1=... ENH_P90_s2=... ENH_PA90_s2=... ENH_P80_s1=... ENH_PA80_s1=... ENH_P80_s2=... ENH_PA80_s2=...
+python -u -m enhance_study.run_enhance --folds 0 1 2 --variants P PA --seeds 0 --level 0.7 --threads 2 --worker v70a --resume   # and --folds 3 4 ... --worker v70b
+python -m enhance_study.analyze_test --pairs ENH_PA80_avg3:ENH_P80_avg3 ENH_PA90_avg3:ENH_P90_avg3 ENH_PA80:ENH_P80 ENH_PA80_s1:ENH_P80_s1 ENH_PA80_s2:ENH_P80_s2 ENH_PA90:ENH_P90 ENH_PA90_s1:ENH_P90_s1 ENH_PA90_s2:ENH_P90_s2
+```
