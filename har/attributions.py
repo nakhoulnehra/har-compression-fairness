@@ -10,6 +10,7 @@ The differentiable surrogate (expected gradients) is in har/compression.py.
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 from pathlib import Path
 from typing import Callable, Sequence
@@ -91,7 +92,7 @@ def shap_cached(model: nn.Module, background: torch.Tensor, X: torch.Tensor, tar
                 return z["A"]
     A = shap_target_class(model, background, X, target, shap_seed=shap_seed, nsamples=nsamples)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.stem + ".tmp.npz")
+    tmp = path.with_name(f"{path.stem}.{os.getpid()}.tmp.npz")      # per process: parallel workers may share a tag
     np.savez_compressed(tmp, A=A, config=json.dumps(cfg, sort_keys=True), window_ids=np.asarray(window_ids))
     tmp.replace(path)
     return A

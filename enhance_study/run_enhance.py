@@ -156,10 +156,12 @@ def refit_all(net, net0, net0_d, Xv, tang) -> None:
     GB._check_masks_fixed(net, nnz0)
 
 
-def obc_pass(net0, keep_counts: dict, Xv, tang, asym: bool, mask_only: bool = False):
+def obc_pass(net0, keep_counts: dict, Xv, tang, asym: bool, mask_only: bool = False, refit_unit: bool = True):
     """OBC in forward order. asym=False, tang=None: identical to v5 obc_prune. Otherwise the unit's Hessian carries
     the tangent rows, and with asym the OBC starts from the dense ridge solution of the asymmetric problem
-    (bias as an unprunable column) and the unit is refit under its mask before the next unit."""
+    (bias as an unprunable column) and the unit is refit under its mask before the next unit.
+    refit_unit=False (paper ablation "no refit", asym only): keep OBC's own OBS-updated weights around W* (bias
+    included) instead of the ridge refit under the mask."""
     if not asym and tang is None:
         return B5.obc_prune(net0, None, Xv, keep_counts=keep_counts)
     net = copy.deepcopy(net0).eval()
@@ -194,7 +196,10 @@ def obc_pass(net0, keep_counts: dict, Xv, tang, asym: bool, mask_only: bool = Fa
         H = H.detach()
         Wn, alive = B5.obc_matrix(W0, H.numpy(), g_obc, B5.OBC_DAMP)
         keepm = torch.from_numpy(alive[:, :d].copy())
-        if asym:          # exact ridge refit under the mask (same objective; value rows only if mask_only)
+        if asym and not refit_unit:
+            Wt = (torch.from_numpy(Wn[:, :d].copy()) * keepm).to(W.dtype)
+            bt = torch.from_numpy(Wn[:, d].copy()).to(b.dtype).to(b.device) if has_bias else None
+        elif asym:        # exact ridge refit under the mask (same objective; value rows only if mask_only)
             if mask_only and tang is not None:
                 H, G, _ = combined_grams(net, net0, net0_d, Xv, None, kind, name, has_bias)
             sol = ridge_refit_rows(H.detach(), G.detach(), keepm, has_bias, GB.DAMP)
@@ -214,8 +219,8 @@ def obc_pass(net0, keep_counts: dict, Xv, tang, asym: bool, mask_only: bool = Fa
 def build_candidate(ctx, variant: str, level: float, alloc: str, Xv: torch.Tensor, tang):
     asym, use_t = VARIANTS[variant]
     keep = B5.alloc_keep_counts(ctx.net0, level, alloc)
-    if variant == "P":
-        net, keep = PS.build_candidate(ctx, PS.VARIANTS["P"], level, alloc, Xv)   # the pipeline, unchanged
+    if variant == "P":      # the v2 paper pipeline (plain OBC); since paper plan v3 it is run_paper's P-plainobc
+        net, keep = PS.build_candidate(ctx, PS.VARIANTS["P-plainobc"], level, alloc, Xv)
         return net, keep
     t = tang if use_t else None
     TAN["beta"] = BETA.get(variant, 1.0)

@@ -412,7 +412,9 @@ def _f1acc(ctx, net):
 def _append(path: Path, rows: list[dict]) -> None:
     df = pd.DataFrame(rows)
     if path.exists():
-        df = pd.concat([pd.read_csv(path), df], ignore_index=True)
+        # label / prediction strings (test_confirm's y, pred) must stay strings: parsed as numbers they lose
+        # their leading zeros
+        df = pd.concat([pd.read_csv(path, dtype={"y": str, "pred": str, "subject": str}), df], ignore_index=True)
     tmp = path.with_suffix(".tmp.csv")
     df.to_csv(tmp, index=False, lineterminator="\n")
     tmp.replace(path)

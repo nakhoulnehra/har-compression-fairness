@@ -449,3 +449,13 @@ Not measured yet; replace with the real times after the runs.
   - Follow-up 06:54 → 07:50: held-out test of seeds 1–2 (8 models × 5 folds, 5 workers × 3 threads) ≈ 7–8 min per
     model per fold with 2 validation workers alongside, 55 min wall; 70 % screen (P, PA, seed 0, 2 workers ×
     2 threads) 52 min wall.
+- Paper runs, plan v3 (`paper_study`, Ansel, 2026-11-29 morning):
+  - Tests 35 s; smoke of every stage type on fold 0 (CPU build, CUDA fine-tuning) 4.4 min; held-out smoke 1.5 min;
+    analysis seconds.
+  - Estimates for the real runs (from the enhancement study's measured times: P candidate 40–75 s, scoring
+    60–90 s per model; v5: magnitude K = 5 + refit ≈ 139 s per build; fmkd 20 ep ≈ 5–10 min, Park 20 ep ≈ 17–20 min
+    on the GPU): per fold, pipeline block (12 models × 7 candidates built + scored) ≈ 3 h; ablations ≈ 4 h
+    (P-l1mask ≈ 1.7 h of it); baselines ≈ 1.5 h; Setting B ≈ 1.5–2 h. With one pipeline and one ablation terminal per
+    fold: validation ≈ 4.5–5.5 h wall on the 3050, ≈ 5–7 h on the 2080 (CPU-dependent). Held-out test: 71 models per
+    fold at ≈ 4–5 min ≈ 5–6 h per fold, folds in parallel. Replace with measured times after the runs (`seconds_total`,
+    `build_seconds`, `score_seconds`, `ft_seconds` columns).
