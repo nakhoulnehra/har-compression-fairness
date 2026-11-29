@@ -1,0 +1,93 @@
+{
+  "command": "C:\\Users\\nehra\\Downloads\\LAU\\Masters\\First Year\\Research Methods\\Project\\har-compression-fairness\\enhance_study\\run_enhance.py --folds 3 --variants P PAT PA PT --seeds 0 --threads 3 --worker s3 --resume",
+  "fold": 3,
+  "device": "cpu",
+  "machine": "Ansel",
+  "torch": "2.7.1+cu118",
+  "git": {
+    "git_commit": "339b0c512a69e8e1c2eae1dc19b167bf463163a1",
+    "git_dirty": false
+  },
+  "explain_per_subject": 50,
+  "window_hashes": {
+    "explain": "635c15b0b155f2858e3cfebcb586908291be99af342950a22a4efc5d35f56e9c",
+    "f1": "800030fb672d2fd134535cdf59339970382655c4e265312efec727c80b2805b1",
+    "calibration": "83131e4e15a195c67884e97e004a0d88ab7fb5033a36f1aba1fbfd5349772fa3",
+    "lci_calibration": "b7f8eb80c4be3e49d6f5390775c021686f9f1a008387b77cf325af05ec84559c",
+    "n_explain": 150,
+    "n_f1": 6274,
+    "n_calibration": 958,
+    "n_lci_calibration": 140,
+    "inner_val_subjects": [
+      "S017",
+      "S022",
+      "S024"
+    ],
+    "n_train_subjects": 15
+  },
+  "ceiling50": 0.9404299954707159,
+  "calibration": {
+    "per_cell": 10,
+    "seed0": 46,
+    "per_cell_5x": 50
+  },
+  "variants": {
+    "P": [
+      false,
+      false
+    ],
+    "PT": [
+      false,
+      true
+    ],
+    "PA": [
+      true,
+      false
+    ],
+    "PAT": [
+      true,
+      true
+    ]
+  },
+  "tangent": {
+    "beta": 1.0,
+    "eps": 0.001,
+    "seed0": 21000
+  },
+  "allocs": {
+    "a0": null,
+    "a1": [
+      0.05,
+      0.15,
+      0.1
+    ],
+    "a2": [
+      0.1,
+      0.35,
+      0.15
+    ],
+    "a3": [
+      0.05,
+      0.25,
+      0.25
+    ],
+    "a4": [
+      0.05,
+      0.2205,
+      0.2205
+    ],
+    "a5": [
+      0.245,
+      0.245,
+      0.245
+    ],
+    "a6": [
+      0.05,
+      0.1,
+      0.05
+    ]
+  },
+  "damp": 0.01,
+  "obc_damp": 0.01,
+  "tag": "enh1"
+}
