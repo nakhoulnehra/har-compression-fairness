@@ -1,0 +1,293 @@
+    SHAP cache hit bitred-fold0-eval-original-762f273c523f7c1c.npz
+    SHAP cache hit bitred-fold0-cal-original-f229e47cac699021.npz
+fold 0: train 51451 windows (15 subjects); calibration 978 training windows, LCI-calibration subset 140; inner val ['S010', 'S020', 'S021']: F1 windows 7709, explain 150; tau_k 0.6593, ceiling 0.9455; original SHAP 0.0 s
+fold 0 original: F1 0.818 acc 0.891 ceiling 0.945
+fold 0 P-80pct-seed0-a0 built [16s]
+fold 0 P-80pct-seed0-a1 built [16s]
+fold 0 P-80pct-seed0-a2 built [15s]
+fold 0 P-80pct-seed0-a3 built [15s]
+fold 0 P-80pct-seed0-a4 built [15s]
+fold 0 P-80pct-seed0-a5 built [15s]
+fold 0 P-80pct-seed0-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-daec52bf7ce390ce.npz
+fold 0 P-80pct-seed0: F1 0.800 acc 0.898 indep 0.931 occ 0.897 cal_kl 0.0081 nnz 12095 [164s, total 173s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-a0-46741a6cf30cfe3b.npz
+fold 0 P-80pct-seed0-a0 scored: indep 0.900 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-a1-111050584a177202.npz
+fold 0 P-80pct-seed0-a1 scored: indep 0.830 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-a2-c21e18a3643b4035.npz
+fold 0 P-80pct-seed0-a2 scored: indep 0.926 [26s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-a3-daec52bf7ce390ce.npz
+fold 0 P-80pct-seed0-a3 scored: indep 0.931 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-a4-8cd69fc9df365a55.npz
+fold 0 P-80pct-seed0-a4 scored: indep 0.927 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-a5-48ea6ccf713c3afe.npz
+fold 0 P-80pct-seed0-a5 scored: indep 0.896 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed0-a6-d60328a8a67596f6.npz
+fold 0 P-80pct-seed0-a6 scored: indep 0.808 [27s]
+fold 0 P-80pct-seed0: bounds ub a3 (0.931) lb a6 (0.808) chosen a3
+fold 0 P-80pct-seed1-a0 built [16s]
+fold 0 P-80pct-seed1-a1 built [16s]
+fold 0 P-80pct-seed1-a2 built [16s]
+fold 0 P-80pct-seed1-a3 built [16s]
+fold 0 P-80pct-seed1-a4 built [16s]
+fold 0 P-80pct-seed1-a5 built [16s]
+fold 0 P-80pct-seed1-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-772f1711c15595e9.npz
+fold 0 P-80pct-seed1: F1 0.817 acc 0.903 indep 0.905 occ 0.872 cal_kl 0.0092 nnz 12095 [169s, total 529s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-a0-6ef2f1ce70fb389f.npz
+fold 0 P-80pct-seed1-a0 scored: indep 0.924 [28s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-a1-fe35f8cc2e97a1c0.npz
+fold 0 P-80pct-seed1-a1 scored: indep 0.854 [28s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-a2-3ab675b99f7dd7a9.npz
+fold 0 P-80pct-seed1-a2 scored: indep 0.901 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-a3-772f1711c15595e9.npz
+fold 0 P-80pct-seed1-a3 scored: indep 0.905 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-a4-14435bf20d844fc8.npz
+fold 0 P-80pct-seed1-a4 scored: indep 0.841 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-a5-7b8ad40de9abcea1.npz
+fold 0 P-80pct-seed1-a5 scored: indep 0.928 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed1-a6-810782d0b356b438.npz
+fold 0 P-80pct-seed1-a6 scored: indep 0.765 [27s]
+fold 0 P-80pct-seed1: bounds ub a5 (0.928) lb a6 (0.765) chosen a3
+fold 0 P-80pct-seed2-a0 built [16s]
+fold 0 P-80pct-seed2-a1 built [16s]
+fold 0 P-80pct-seed2-a2 built [16s]
+fold 0 P-80pct-seed2-a3 built [16s]
+fold 0 P-80pct-seed2-a4 built [16s]
+fold 0 P-80pct-seed2-a5 built [16s]
+fold 0 P-80pct-seed2-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-c4633573406fea7e.npz
+fold 0 P-80pct-seed2: F1 0.803 acc 0.901 indep 0.875 occ 0.872 cal_kl 0.0100 nnz 12095 [168s, total 889s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-a0-b83a9336cb942907.npz
+fold 0 P-80pct-seed2-a0 scored: indep 0.923 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-a1-a286a27fe55e9ff7.npz
+fold 0 P-80pct-seed2-a1 scored: indep 0.859 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-a2-a743e0fd17fef23a.npz
+fold 0 P-80pct-seed2-a2 scored: indep 0.902 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-a3-c4633573406fea7e.npz
+fold 0 P-80pct-seed2-a3 scored: indep 0.875 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-a4-0fb9954d469515bd.npz
+fold 0 P-80pct-seed2-a4 scored: indep 0.899 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-a5-b131537fa7e685ea.npz
+fold 0 P-80pct-seed2-a5 scored: indep 0.906 [28s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-80pct-seed2-a6-f31ff450ba66b7a6.npz
+fold 0 P-80pct-seed2-a6 scored: indep 0.754 [27s]
+fold 0 P-80pct-seed2: bounds ub a0 (0.923) lb a6 (0.754) chosen a3
+fold 0 P-90pct-seed0-a0 built [16s]
+fold 0 P-90pct-seed0-a1 built [16s]
+fold 0 P-90pct-seed0-a2 built [16s]
+fold 0 P-90pct-seed0-a3 built [16s]
+fold 0 P-90pct-seed0-a4 built [16s]
+fold 0 P-90pct-seed0-a5 built [16s]
+fold 0 P-90pct-seed0-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-edea47dc56db25bb.npz
+fold 0 P-90pct-seed0: F1 0.743 acc 0.876 indep 0.811 occ 0.785 cal_kl 0.0336 nnz 6821 [169s, total 1249s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-a0-8ce2aab5020e04b4.npz
+fold 0 P-90pct-seed0-a0 scored: indep 0.745 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-a1-e46f2797fa69c241.npz
+fold 0 P-90pct-seed0-a1 scored: indep 0.794 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-a2-411a156f8007db42.npz
+fold 0 P-90pct-seed0-a2 scored: indep 0.831 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-a3-49f2bd787280aae7.npz
+fold 0 P-90pct-seed0-a3 scored: indep 0.788 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-a4-1296501b51278690.npz
+fold 0 P-90pct-seed0-a4 scored: indep 0.845 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-a5-edea47dc56db25bb.npz
+fold 0 P-90pct-seed0-a5 scored: indep 0.811 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed0-a6-89894cffcec77f74.npz
+fold 0 P-90pct-seed0-a6 scored: indep 0.705 [27s]
+fold 0 P-90pct-seed0: bounds ub a4 (0.845) lb a6 (0.705) chosen a5
+fold 0 P-90pct-seed1-a0 built [16s]
+fold 0 P-90pct-seed1-a1 built [16s]
+fold 0 P-90pct-seed1-a2 built [16s]
+fold 0 P-90pct-seed1-a3 built [16s]
+fold 0 P-90pct-seed1-a4 built [16s]
+fold 0 P-90pct-seed1-a5 built [17s]
+fold 0 P-90pct-seed1-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-95e5a12406955545.npz
+fold 0 P-90pct-seed1: F1 0.745 acc 0.880 indep 0.790 occ 0.732 cal_kl 0.0359 nnz 6821 [170s, total 1610s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-a0-984b30f4ea1ae104.npz
+fold 0 P-90pct-seed1-a0 scored: indep 0.799 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-a1-c4dfc0a62119425a.npz
+fold 0 P-90pct-seed1-a1 scored: indep 0.794 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-a2-11218b592472989d.npz
+fold 0 P-90pct-seed1-a2 scored: indep 0.778 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-a3-8d15930df055da86.npz
+fold 0 P-90pct-seed1-a3 scored: indep 0.786 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-a4-8573bd3f0f381ce3.npz
+fold 0 P-90pct-seed1-a4 scored: indep 0.786 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-a5-95e5a12406955545.npz
+fold 0 P-90pct-seed1-a5 scored: indep 0.790 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed1-a6-97405e1e4d6b6948.npz
+fold 0 P-90pct-seed1-a6 scored: indep 0.665 [27s]
+fold 0 P-90pct-seed1: bounds ub a0 (0.799) lb a6 (0.665) chosen a5
+fold 0 P-90pct-seed2-a0 built [16s]
+fold 0 P-90pct-seed2-a1 built [16s]
+fold 0 P-90pct-seed2-a2 built [16s]
+fold 0 P-90pct-seed2-a3 built [16s]
+fold 0 P-90pct-seed2-a4 built [16s]
+fold 0 P-90pct-seed2-a5 built [16s]
+fold 0 P-90pct-seed2-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-ab83a4d4255cbb6a.npz
+fold 0 P-90pct-seed2: F1 0.759 acc 0.889 indep 0.846 occ 0.711 cal_kl 0.0358 nnz 6821 [169s, total 1969s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-a0-339f4b96e46f60f3.npz
+fold 0 P-90pct-seed2-a0 scored: indep 0.819 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-a1-c7b0c63bc0306812.npz
+fold 0 P-90pct-seed2-a1 scored: indep 0.796 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-a2-8ff4094cbfd059d8.npz
+fold 0 P-90pct-seed2-a2 scored: indep 0.812 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-a3-71aeeb02d947ba38.npz
+fold 0 P-90pct-seed2-a3 scored: indep 0.756 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-a4-ab83a4d4255cbb6a.npz
+fold 0 P-90pct-seed2-a4 scored: indep 0.846 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-a5-e1a45baee7039089.npz
+fold 0 P-90pct-seed2-a5 scored: indep 0.741 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-90pct-seed2-a6-71185bf0538f2126.npz
+fold 0 P-90pct-seed2-a6 scored: indep 0.690 [27s]
+fold 0 P-90pct-seed2: bounds ub a4 (0.846) lb a6 (0.690) chosen a4
+fold 0 P-70pct-seed0-a0 built [16s]
+fold 0 P-70pct-seed0-a1 built [16s]
+fold 0 P-70pct-seed0-a2 built [16s]
+fold 0 P-70pct-seed0-a3 built [16s]
+fold 0 P-70pct-seed0-a4 built [16s]
+fold 0 P-70pct-seed0-a5 built [16s]
+fold 0 P-70pct-seed0-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-3fa1607e9900ee8f.npz
+fold 0 P-70pct-seed0: F1 0.793 acc 0.899 indep 0.937 occ 0.920 cal_kl 0.0045 nnz 17365 [166s, total 2326s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-a0-dd45120b26b1f936.npz
+fold 0 P-70pct-seed0-a0 scored: indep 0.935 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-a1-f5bd8cb9fdeb34b9.npz
+fold 0 P-70pct-seed0-a1 scored: indep 0.902 [34s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-a2-46d1698956333011.npz
+fold 0 P-70pct-seed0-a2 scored: indep 0.937 [28s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-a3-0d13de688b020373.npz
+fold 0 P-70pct-seed0-a3 scored: indep 0.939 [28s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-a4-3fa1607e9900ee8f.npz
+fold 0 P-70pct-seed0-a4 scored: indep 0.937 [29s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-a5-d9129d6f531979bc.npz
+fold 0 P-70pct-seed0-a5 scored: indep 0.913 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed0-a6-8d0c3fc30f3cd46e.npz
+fold 0 P-70pct-seed0-a6 scored: indep 0.804 [27s]
+fold 0 P-70pct-seed0: bounds ub a3 (0.939) lb a6 (0.804) chosen a4
+fold 0 P-70pct-seed1-a0 built [16s]
+fold 0 P-70pct-seed1-a1 built [16s]
+fold 0 P-70pct-seed1-a2 built [16s]
+fold 0 P-70pct-seed1-a3 built [16s]
+fold 0 P-70pct-seed1-a4 built [16s]
+fold 0 P-70pct-seed1-a5 built [16s]
+fold 0 P-70pct-seed1-a6 built [16s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-990f88abf0df6abf.npz
+fold 0 P-70pct-seed1: F1 0.805 acc 0.900 indep 0.968 occ 0.862 cal_kl 0.0047 nnz 17365 [169s, total 2696s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-a0-f6247408518b4412.npz
+fold 0 P-70pct-seed1-a0 scored: indep 0.935 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-a1-7eb01e2c79f36bd1.npz
+fold 0 P-70pct-seed1-a1 scored: indep 0.903 [28s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-a2-b0dd83e7070fb773.npz
+fold 0 P-70pct-seed1-a2 scored: indep 0.912 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-a3-990f88abf0df6abf.npz
+fold 0 P-70pct-seed1-a3 scored: indep 0.968 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-a4-fe2679def1679a19.npz
+fold 0 P-70pct-seed1-a4 scored: indep 0.881 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-a5-66b7cb4f1c1bcd41.npz
+fold 0 P-70pct-seed1-a5 scored: indep 0.912 [27s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed1-a6-2952ebc05c7e928c.npz
+fold 0 P-70pct-seed1-a6 scored: indep 0.860 [28s]
+fold 0 P-70pct-seed1: bounds ub a3 (0.968) lb a6 (0.860) chosen a3
+fold 0 P-70pct-seed2-a0 built [18s]
+fold 0 P-70pct-seed2-a1 built [29s]
+fold 0 P-70pct-seed2-a2 built [24s]
+fold 0 P-70pct-seed2-a3 built [25s]
+fold 0 P-70pct-seed2-a4 built [27s]
+fold 0 P-70pct-seed2-a5 built [31s]
+fold 0 P-70pct-seed2-a6 built [30s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a0bb6666b246aacb.npz
+fold 0 P-70pct-seed2: F1 0.801 acc 0.894 indep 0.969 occ 0.892 cal_kl 0.0045 nnz 17365 [279s, total 3168s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a0-7a2710b6e0a61b86.npz
+fold 0 P-70pct-seed2-a0 scored: indep 0.936 [52s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a1-7647972251ff47ae.npz
+fold 0 P-70pct-seed2-a1 scored: indep 0.897 [56s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a2-2205ab8a43cfa9a0.npz
+fold 0 P-70pct-seed2-a2 scored: indep 0.938 [50s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a3-a0bb6666b246aacb.npz
+fold 0 P-70pct-seed2-a3 scored: indep 0.969 [48s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a4-f6300bce8afe84a2.npz
+fold 0 P-70pct-seed2-a4 scored: indep 0.967 [55s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a5-c091f9c12e2cb067.npz
+fold 0 P-70pct-seed2-a5 scored: indep 0.913 [56s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-70pct-seed2-a6-f3ba27ee9197d18a.npz
+fold 0 P-70pct-seed2-a6 scored: indep 0.885 [47s]
+fold 0 P-70pct-seed2: bounds ub a3 (0.969) lb a6 (0.885) chosen a3
+fold 0 P-50pct-seed0-a0 built [25s]
+fold 0 P-50pct-seed0-a1 built [26s]
+fold 0 P-50pct-seed0-a2 built [28s]
+fold 0 P-50pct-seed0-a3 built [30s]
+fold 0 P-50pct-seed0-a4 built [29s]
+fold 0 P-50pct-seed0-a5 built [24s]
+fold 0 P-50pct-seed0-a6 built [26s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-e912f8dd300d0f5d.npz
+fold 0 P-50pct-seed0: F1 0.825 acc 0.904 indep 0.944 occ 0.963 cal_kl 0.0009 nnz 27911 [283s, total 3814s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-a0-75d5dade20a6e94c.npz
+fold 0 P-50pct-seed0-a0 scored: indep 0.973 [56s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-a1-3317ecde6fedd70a.npz
+fold 0 P-50pct-seed0-a1 scored: indep 0.970 [52s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-a2-a3d146f89d15228e.npz
+fold 0 P-50pct-seed0-a2 scored: indep 0.973 [46s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-a3-ba32bc757eff4b55.npz
+fold 0 P-50pct-seed0-a3 scored: indep 0.973 [50s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-a4-0e393660879e5841.npz
+fold 0 P-50pct-seed0-a4 scored: indep 0.973 [56s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-a5-e912f8dd300d0f5d.npz
+fold 0 P-50pct-seed0-a5 scored: indep 0.944 [52s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed0-a6-723ff3b241815702.npz
+fold 0 P-50pct-seed0-a6 scored: indep 0.931 [51s]
+fold 0 P-50pct-seed0: bounds ub a3 (0.973) lb a6 (0.931) chosen a5
+fold 0 P-50pct-seed1-a0 built [29s]
+fold 0 P-50pct-seed1-a1 built [30s]
+fold 0 P-50pct-seed1-a2 built [27s]
+fold 0 P-50pct-seed1-a3 built [26s]
+fold 0 P-50pct-seed1-a4 built [28s]
+fold 0 P-50pct-seed1-a5 built [30s]
+fold 0 P-50pct-seed1-a6 built [28s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-426f0932740a2429.npz
+fold 0 P-50pct-seed1: F1 0.823 acc 0.904 indep 0.973 occ 0.932 cal_kl 0.0010 nnz 27911 [296s, total 4473s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-a0-847e281699329bb6.npz
+fold 0 P-50pct-seed1-a0 scored: indep 0.973 [50s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-a1-046f338ed7170d34.npz
+fold 0 P-50pct-seed1-a1 scored: indep 0.969 [56s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-a2-39994a4c09dda100.npz
+fold 0 P-50pct-seed1-a2 scored: indep 0.974 [53s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-a3-38c5df46daf3b091.npz
+fold 0 P-50pct-seed1-a3 scored: indep 0.974 [45s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-a4-426f0932740a2429.npz
+fold 0 P-50pct-seed1-a4 scored: indep 0.973 [48s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-a5-3fa51e2f002592e0.npz
+fold 0 P-50pct-seed1-a5 scored: indep 0.944 [56s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed1-a6-9a92fc7a99cc58a1.npz
+fold 0 P-50pct-seed1-a6 scored: indep 0.930 [53s]
+fold 0 P-50pct-seed1: bounds ub a2 (0.974) lb a6 (0.930) chosen a4
+fold 0 P-50pct-seed2-a0 built [24s]
+fold 0 P-50pct-seed2-a1 built [25s]
+fold 0 P-50pct-seed2-a2 built [27s]
+fold 0 P-50pct-seed2-a3 built [30s]
+fold 0 P-50pct-seed2-a4 built [30s]
+fold 0 P-50pct-seed2-a5 built [29s]
+fold 0 P-50pct-seed2-a6 built [23s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-48b8303eaca88a80.npz
+fold 0 P-50pct-seed2: F1 0.824 acc 0.904 indep 0.974 occ 0.964 cal_kl 0.0010 nnz 27911 [282s, total 5117s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-a0-2d6ad6282f58a9c0.npz
+fold 0 P-50pct-seed2-a0 scored: indep 0.973 [54s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-a1-0e5c296b308254cf.npz
+fold 0 P-50pct-seed2-a1 scored: indep 0.969 [52s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-a2-309b803cffe09095.npz
+fold 0 P-50pct-seed2-a2 scored: indep 0.974 [49s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-a3-38da97df1cb4bcc2.npz
+fold 0 P-50pct-seed2-a3 scored: indep 0.974 [42s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-a4-ac003fb67b6dc8fe.npz
+fold 0 P-50pct-seed2-a4 scored: indep 0.973 [47s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-a5-48b8303eaca88a80.npz
+fold 0 P-50pct-seed2-a5 scored: indep 0.974 [51s]
+    SHAP cache hit bitred-fold0-eval-pf3-P-50pct-seed2-a6-8dba6eda00524599.npz
+fold 0 P-50pct-seed2-a6 scored: indep 0.930 [53s]
+fold 0 P-50pct-seed2: bounds ub a5 (0.974) lb a6 (0.930) chosen a5
+fold 0 stages done in 5465s
