@@ -100,7 +100,7 @@ test. On each machine (CPU, ≈ 30 s per fold; stops if a cache file is missing,
 ```powershell
 python -m paper_study.per_activity --folds 0 1                       # 3050 (done)
 python -m paper_study.per_activity --folds 2 3 4 --labels enhance    # 3050: plain OBC 80 / 90 % (done)
-python -m paper_study.per_activity --folds 2 3 4 --labels paper      # 2080; commit results/paper-final/test/*per-activity*
+python -m paper_study.per_activity --folds 2 3 4 --labels paper      # 2080 (done, commit ae2a5bb)
 ```
 
-Then `python -m paper_study.analyze_paper` again on the 3050.
+Then `python -m paper_study.analyze_paper` again on the 3050 (done 2026-11-30, per-activity on all 5 folds).

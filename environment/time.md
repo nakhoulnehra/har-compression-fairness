@@ -390,6 +390,9 @@ Not measured yet; replace with the real times after the runs.
   model: QAT 63–72 s per 4,020 steps, starts 4–5 s (lamp_recon, l1_xb_recon) / 52–65 s (xgp_xb, xgp_lamp), shares 9–11 s.
   **Measured (2026-11-30, nakhoul-3050 (Ansel), test folds 0 1, one process):** 5.0 h (fold 0 176.9 min, fold 1 123.8 min),
   median 117 s per 9A assessment (fold 1 ≈ 116–118 s; fold 0 slower, ≈ 2.8 min per model), above the ≈ 100 s estimate.
+  **Measured (2026-11-25, uni-2080, test folds 2 3 4):** 5.4 h (fold 2 111.4 min, fold 3 104.7 min, fold 4 108.8 min),
+  ≈ 1.7 min per model. Whole final test: validation ≈ 4.0 h (3050) + ≈ 5 h (2080), test 5.0 h + 5.4 h.
+  `--analyze` (all 5 folds, 10,000 bootstraps, Ansel CPU, 2026-11-30): 92.5 s (108 s with start-up).
 - Gap study v3 (`gap_study_v3.confirm`, Ansel 3050 Ti + Ryzen 7 5800U, 2026-11-26): validation runs 09:56–12:29 (≈ 2.5 h wall,
   5 fold workers + 2 CPU workers). Re-scoring a checkpoint with the artefact checks (SHAP seed 1 + occlusion) 33–51 s; no-retraining
   builds 3 s (SparseGPT) to ≈ 100 s (taylor_fullrecon, 5 gradient passes); 20-epoch KD fine-tuning ≈ 64 s alone, 5–7 min per model
@@ -475,4 +478,4 @@ Not measured yet; replace with the real times after the runs.
     LAMP + KD 125 s, magnitude + KD 116 s, Park 80 % 1891 s; scoring a 9A Park model 42 s.
   - Held-out test (folds 2–4): no log copied to the repo, so wall time not recorded here.
 - Paper analysis (`paper_study.analyze_paper`, Ansel CPU, all 5 folds, 2026-11-30): 15 s; 18 s with LCI vs KL and
-  per-activity tables. `paper_study.per_activity` (reads the SHAP cache, no SHAP): 23–32 s per fold (Ansel CPU).
+  per-activity tables (per-activity on all 5 folds, rerun 2026-11-30 evening: same). `paper_study.per_activity` (reads the SHAP cache, no SHAP): 23–32 s per fold (Ansel CPU).

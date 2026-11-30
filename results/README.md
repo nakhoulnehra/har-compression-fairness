@@ -509,7 +509,37 @@ Step 5, baseline gap check on HAR70+ (**first HAR70+ use**), with the frozen Tin
 - Test tables and the analysis tables (same names as the real run).
 - Passed on LenovoP330-01 CPU on 2026-11-25: validation 1.8 min, test 1.8 min, analysis 10 s (`--n-boot 2000`). The test phase refused before `--analyze-validation` and under another `--machine-name`, and `--resume` skipped all 63 models. Its numbers mean nothing (3 QAT steps, nsamples 20).
 
-## har-final-test-ultrasmall/ (final test on HAR70+: validation all 5 folds done + `--analyze-validation` done; test phase folds 0 1 done on nakhoul-3050, folds 2 3 4 (uni-2080) to do, then `--analyze`)
+## har-final-test-ultrasmall/ (final test on HAR70+: done, all 5 folds; **H1, H2, H3 not supported**)
+Validation and test on all 5 folds (folds 0 1 nakhoul-3050, folds 2 3 4 uni-2080; uni-2080's test phase was on branch
+`below-4bit-explainability`, merged 2026-11-30), then `--analyze`.
+
+### har-final-test-ultrasmall-tinyhar-decision.json (+ 9 analysis tables below; `--analyze`, 2026-11-30, git 388ad2c clean, 10,000 bootstraps)
+- **H1 (primary, 90 %|kd5, lr 1e-3, seed mean, 40 subjects): not supported.** LCI xgp_xb 0.749 vs lamp_recon 0.746,
+  mean diff +0.002, median +0.001, one-sided Wilcoxon p = 0.408, d_z 0.06. General 0.748 / 0.740, older 0.749 / 0.754.
+  Worst-group LCI +0.008, CI [−0.011, 0.022]. Non-stair F1 0.775 vs 0.776 (p = 0.82). The validation lead (+0.04) did not hold.
+- **H2: not supported.** |older − general AOPC gap| reduction D2 = +0.004, CI [−0.029, 0.036] (AOPC 0.363 both).
+- **H3 (exploratory, 5 vs 13): not supported.** D3 = +0.004, CI [−0.008, 0.016].
+- Secondary, lr 1e-4 (not the pre-registered lr; changes nothing): H1 would pass there (0.760 vs 0.742, p = 0.009,
+  d_z 0.33), H2 / H3 not.
+- Accuracy at the H1 cell (pooled, seed 0): general 0.917 / 0.921, older 0.770 / 0.779 (xgp_xb / lamp_recon); original
+  0.919 / 0.767. Size 16.92 KB (90 %) / 15.64 KB (95 %).
+
+### Analysis tables (`har-final-test-ultrasmall-tinyhar-*.csv`)
+- `hypotheses-both-lrs`: H1–H3 at lr 1e-3 (primary) and 1e-4 (numbers above).
+- `secondary-cells-holm`: xgp_xb > lamp_recon, seed 0, Holm over the 5 other cells. lr 1e-3: 90 % full +0.012
+  (p_holm 0.027), 90 % calibration +0.005 (n.s.), 95 % full / kd5 / calibration +0.068 / +0.027 / +0.039 (all p_holm
+  ≤ 0.004). lr 1e-4: 4 of 5 pass (not 90 % full). So xgp_xb > lamp_recon at 95 %, not at the primary 90 %|kd5 cell.
+- `ablations-test-holm`: xgp_xb vs l1_xb_recon (same budgets, L1 selection) is n.s. in 11 of 12 cells (only 95 % full lr 1e-3,
+  +0.038). l1_xb_recon > lamp_recon in 6 of 12 (Holm). So the gain over LAMP comes from XGP's layer budgets, not from
+  its explanation-guided selection score.
+- `models-summary`: 63 models, 5-fold means (LCI general / older, pooled accuracy and 7-class F1, size); all checkpoints
+  match validation. 90 %|full lr 1e-3: xgp_xb 0.799 / 0.800, lamp_recon 0.785 / 0.793; 95 %|full: 0.766 / 0.743 vs
+  0.698 / 0.675. tensor-2bit reference (17.54 KB): 0.57–0.74.
+- `lci-sensitivity-k-omega`: H1 comparison at k ∈ {5, 10, 20} × ω ∈ {0.25, 0.5, 0.75}: xgp_xb > lamp_recon (p < 0.05) in
+  5 of 8 non-primary settings (k = 20 all, ω = 0.75 all), not at the pre-registered k = 10, ω = 0.5.
+- `fa-lci-bootstrap-ci`, `group-summary-gaps-bootstrap-ci`, `safe-explanation-rate`, `per-subject-pooled-over-folds`:
+  FA-LCI and older − general gaps with bootstrap CIs, share of subjects above τ_k, per-subject LCI; no group gap
+  beyond the CIs at the H1 cell (gap xgp_xb +0.009, lamp_recon −0.013).
 `python -m bitred.run_final_test --phase validation --folds 0 1 --device cuda --machine-name nakhoul-3050`, 2026-11-25, git 40a6569 (clean), RTX 3050 Ti. Inner-val scores only; the pre-registered order forbids reading these as the test result. Checkpoints stay local on nakhoul-3050 (the test phase of folds 0 1 must run there). The seed-0 starts were rebuilt with `run_xgp_compare.build_start` (uni-2080's comparison checkpoints were not copied; `start_source` says so).
 
 ### validation/har-final-test-ultrasmall-tinyhar-fold{0,1}-nakhoul-3050-{models, per-subject-lci, finetune-history, budgets}.csv, -config.json, logs/
@@ -973,8 +1003,8 @@ budget). Folds 0–1 on Ansel (3050), folds 2–4 on uni-2080; all 5 folds done.
 - `paper-final-test-tinyhar-per-activity-fold{0,1}.csv` (`paper_study.per_activity`, from the SHAP cache, no new
   SHAP): one row per (model, group, subject, true activity) with ≥ 3 explain windows: LCI_indep, ρ, Jaccard,
   ceiling, n_windows (9548 rows per fold, 77 models incl. plain OBC 80 / 90 % from the enhancement study). Check:
-  per-subject LCI recomputed from the cache = the held-out CSV's lci_indep (max |diff| 0). Folds 2–4: to run on
-  uni-2080 (`--labels paper`).
+  per-subject LCI recomputed from the cache = the held-out CSV's lci_indep (max |diff| 0). Folds 2–4
+  (`paper-final-test-tinyhar-per-activity-fold{2,3,4}.csv`): run on uni-2080 with `--labels paper` (commit ae2a5bb).
 - `paper-final-test-tinyhar-per-activity-enhance-fold{2,3,4}.csv`: the same for plain OBC 80 / 90 % (seeds 0–2), whose
   held-out SHAP is cached on Ansel (enhancement study); 6 models, 744–768 rows per fold, check max |diff| 0.
 - Numbers: see `analysis/paper-test-*` below.
@@ -1027,13 +1057,17 @@ budget). Folds 0–1 on Ansel (3050), folds 2–4 on uni-2080; all 5 folds done.
     −0.70 / −0.56; negative in 87 / 100 / 100 / 100 % of models. The KL pick is the LCI-best budget in 20 / 60 / 40 /
     27 % of models; mean LCI lost to the best 0.015 / 0.006 / 0.016 / 0.018.
 - `paper-test-per-activity-lci-and-accuracy.csv` (plan section 4): per method, level, group and true activity:
-  LCI_indep + ceiling per (subject, activity) cell with ≥ 3 explain windows (**folds 0–1 only so far**, column
-  `lci_folds`; folds 2–4 need `per_activity` on uni-2080) and activity recall (all 5 folds); P − method columns.
-  - LCI, folds 0–1, general / older: walking is the hardest activity for every method (ceiling 0.870 / 0.855): 80 %
-    P 0.755 / 0.760, Wanda 0.585 / 0.603, magnitude 0.583 / 0.582, LAMP + KD 0.663 / 0.712; 90 % P 0.609 / 0.655,
-    P + KD 0.697 / 0.719, Wanda 0.389 / 0.430. Lying is the easiest (80 % P 0.891 / 0.860). P ≥ the best baseline (Wanda,
-    magnitude, OBC, SparseGPT) in every activity × group cell; margin largest on walking and stairs (80 % +0.07 to
-    +0.13, 90 % up to +0.22), smallest on lying / sitting / general standing at 80 % (+0.002 to +0.009).
+  LCI_indep + ceiling per (subject, activity) cell with ≥ 3 explain windows (**all 5 folds**, column `lci_folds`;
+  rerun 2026-11-30 after uni-2080's folds 2–4) and activity recall (all 5 folds); P − method columns.
+  - LCI, all folds, general / older: walking and standing are the hardest activities (ceiling 0.868 / 0.859 walking).
+    80 %: P walking 0.786 / 0.780, standing 0.762 / 0.789; Wanda walking 0.616 / 0.626, magnitude 0.625 / 0.628,
+    OBC 0.670 / 0.699, LAMP + KD 0.724 / 0.730. 90 %: P walking 0.677 / 0.678, P + KD 0.747 / 0.732, Wanda
+    0.426 / 0.450. Lying is the easiest (80 % P 0.916 / 0.888).
+  - P vs the best baseline per activity × group cell (Wanda, magnitude, OBC, SparseGPT, magnitude + KD, LAMP + KD, Park):
+    90 % P ≥ best in 14 / 14 cells (+0.008 to +0.087; ≥ +0.036 over the Setting A baselines alone); 80 % 12 / 14,
+    below OBC in general standing (−0.015) and general sitting (−0.002). Largest 80 % margins on walking and stairs
+    (+0.04 to +0.06). P + KD ≥ the best Setting B baseline in 14 / 14 cells at both levels (≥ +0.018).
+    (Folds 0–1 alone had P ≥ best in every cell; the 5-fold numbers replace them.)
   - Older-adult accuracy cost of P at 80 % (all folds; original → P): walking 59.4 → 57.5 %, lying 85.0 → 83.0 %,
     shuffling 75.0 → 73.8 %; standing / sitting unchanged (92.2 / 95.5 → 92.3 / 94.7). Older stairs recall is low
     already in the original (35.8 / 32.7 %, 4–5 subjects with stairs).

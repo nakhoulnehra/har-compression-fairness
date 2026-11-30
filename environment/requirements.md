@@ -399,8 +399,8 @@ python -m bitred.run_final_test --phase validation --folds 2 3 4 --device cuda -
 #   merge results/har-final-test-ultrasmall/validation/ from both machines, then on one machine:
 python -m bitred.run_final_test --analyze-validation                # writes validation-complete.json; commit / pull it on both machines
 python -m bitred.run_final_test --phase test --folds 0 1 --device cuda --machine-name nakhoul-3050            # done 2026-11-30 (5.0 h, with --resume, PYTHONPATH=bit-reduction-test)
-python -m bitred.run_final_test --phase test --folds 2 3 4 --device cuda --machine-name uni-2080              # ≈ 6.9 h
-python -m bitred.run_final_test --analyze                           # after merging; -decision.json (H1-H3)
+python -m bitred.run_final_test --phase test --folds 2 3 4 --device cuda --machine-name uni-2080              # done 2026-11-25 (5.4 h; branch below-4bit-explainability, merged 2026-11-30)
+python -m bitred.run_final_test --analyze                           # done 2026-11-30 on Ansel CPU (92.5 s); -decision.json (H1-H3 not supported)
 # --resume continues either phase; each fold's test must run on the machine (and --machine-name) of its validation
 ```
 
@@ -607,4 +607,6 @@ python -m paper_study.analyze_paper
 python -m paper_study.per_activity --folds 0 1          # uni-2080: --folds 2 3 4 --labels paper (its SHAP cache), then analyze_paper again
 python -m paper_study.per_activity --folds 2 3 4 --labels enhance   # plain OBC 80 / 90 %: its enhancement-study test SHAP is on Ansel
 python -m paper_study.analyze_paper
+# uni-2080: python -m paper_study.per_activity --folds 2 3 4 --labels paper (done, commit ae2a5bb); then on Ansel, 2026-11-30 evening:
+python -m paper_study.analyze_paper                                  # per-activity table now on all 5 folds
 ```
