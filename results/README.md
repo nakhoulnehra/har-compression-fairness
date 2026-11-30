@@ -963,7 +963,9 @@ budget). Folds 0–1 on Ansel (3050), folds 2–4 on uni-2080; all 5 folds done.
   SHAP): one row per (model, group, subject, true activity) with ≥ 3 explain windows: LCI_indep, ρ, Jaccard,
   ceiling, n_windows (9548 rows per fold, 77 models incl. plain OBC 80 / 90 % from the enhancement study). Check:
   per-subject LCI recomputed from the cache = the held-out CSV's lci_indep (max |diff| 0). Folds 2–4: to run on
-  uni-2080.
+  uni-2080 (`--labels paper`).
+- `paper-final-test-tinyhar-per-activity-enhance-fold{2,3,4}.csv`: the same for plain OBC 80 / 90 % (seeds 0–2), whose
+  held-out SHAP is cached on Ansel (enhancement study); 6 models, 744–768 rows per fold, check max |diff| 0.
 - Numbers: see `analysis/paper-test-*` below.
 
 ### analysis/ (`paper_study.analyze_paper`, 2026-11-30, all 5 folds)

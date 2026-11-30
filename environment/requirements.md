@@ -604,6 +604,7 @@ python -m paper_study.analyze_paper --root <scratch>/an
 # real runs: paper_study/RUNS.md (validation block, merge + check, held-out test block, analysis)
 # 2026-11-30, Ansel, after all 5 folds were merged (CPU, no new SHAP: per_activity reads the SHAP cache only)
 python -m paper_study.analyze_paper
-python -m paper_study.per_activity --folds 0 1          # uni-2080: --folds 2 3 4 (its SHAP cache), then analyze_paper again
+python -m paper_study.per_activity --folds 0 1          # uni-2080: --folds 2 3 4 --labels paper (its SHAP cache), then analyze_paper again
+python -m paper_study.per_activity --folds 2 3 4 --labels enhance   # plain OBC 80 / 90 %: its enhancement-study test SHAP is on Ansel
 python -m paper_study.analyze_paper
 ```

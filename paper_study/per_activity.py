@@ -1,6 +1,9 @@
 """Paper runs, plan v3 section 4 ("analyses with no new runs"): held-out LCI per activity, from the SHAP cache only.
 
-    python -m paper_study.per_activity --folds 0 1          (3050; 2080: --folds 2 3 4)
+    python -m paper_study.per_activity --folds 0 1                          (3050: every model of folds 0-1)
+    python -m paper_study.per_activity --folds 2 3 4 --labels paper         (2080: the paper-final models)
+    python -m paper_study.per_activity --folds 2 3 4 --labels enhance       (3050: plain OBC 80 / 90 %, whose
+                                                                             enhancement-study test ran there)
     python -m paper_study.per_activity --folds 0 --check-only
 
 Reads the per-window SHAP that paper_study.heldout (= gap_study_v4.test_confirm) cached for every held-out model
@@ -13,7 +16,8 @@ Per (model, group, subject, true activity) with >= 3 explain windows: LCI with i
 seed 0 vs model seed 1, 48 time segments, k = 10, omega = 0.5, as the per-subject LCI) and the uncompressed ceiling
 (original seed 0 vs seed 1) on the same windows. Check: the per-subject LCI over all windows must equal lci_indep in
 the held-out CSV (max |diff| printed; the run stops above 1e-6).
-Output: results/paper-final/test/paper-final-test-tinyhar-per-activity-fold<k>.csv (read by analyze_paper).
+Output: results/paper-final/test/paper-final-test-tinyhar-per-activity-fold<k>.csv (--labels all / paper) or
+...-per-activity-enhance-fold<k>.csv (--labels enhance); analyze_paper reads both.
 P-plainobc at 80 / 90 % = the enhancement study's held-out models (labels ENH_P80 / ENH_P90 [_s1 / _s2]).
 """
 
@@ -51,16 +55,17 @@ def paper_label(label: str) -> str:
     return f"P-plainobc-{m['pct']}pct-seed{m['seed'] or 0}" if m else label
 
 
-def labels_of_fold(k: int, res: Path = RES, enh: Path = ENH) -> dict[str, pd.DataFrame]:
-    """{label: its per-subject held-out rows} for fold k (paper-final sets + plain OBC 80 / 90 % from enhance)."""
+def labels_of_fold(k: int, res: Path = RES, enh: Path = ENH, which: str = "all") -> dict[str, pd.DataFrame]:
+    """{label: its per-subject held-out rows} for fold k: paper-final sets ("paper"), plain OBC 80 / 90 % from the
+    enhancement study ("enhance"), or both ("all")."""
     out = {}
-    for f in sorted(res.glob(f"paper-final-test-tinyhar-*-fold{k}-per-subject.csv")):
+    for f in sorted(res.glob(f"paper-final-test-tinyhar-*-fold{k}-per-subject.csv")) if which != "enhance" else []:
         d = pd.read_csv(f, dtype={"subject": str}, usecols=["fold", "label", "group", "subject", "lci_indep"])
         for lab, g in d.groupby("label"):
             if lab != "original":                    # the original = the ceiling column of every row
                 out.setdefault(lab, g)
     f = enh / f"enhance-test-tinyhar-fold{k}-per-subject.csv"
-    if f.exists():
+    if which != "paper" and f.exists():
         d = pd.read_csv(f, dtype={"subject": str}, usecols=["fold", "label", "group", "subject", "lci_indep"])
         for lab, g in d.groupby("label"):
             if ENH_LABEL.match(lab) and paper_label(lab) not in out:
@@ -125,10 +130,10 @@ def original_state(k: int) -> str:
     return state_hash(net0)
 
 
-def run_fold(k: int, cache: Path, res: Path, out: Path, check_only: bool, machine: str) -> None:
+def run_fold(k: int, cache: Path, res: Path, out: Path, check_only: bool, machine: str, which: str = "all") -> None:
     t0 = time.perf_counter()
     ex = pd.read_csv(EXPLAIN, dtype={"subject": str})
-    labels = labels_of_fold(k, res)
+    labels = labels_of_fold(k, res, which=which)
     if not labels:
         raise SystemExit(f"fold {k}: no held-out CSVs in {res}")
     sh0 = original_state(k)
@@ -188,7 +193,7 @@ def run_fold(k: int, cache: Path, res: Path, out: Path, check_only: bool, machin
         rows += [{"fold": k, "machine_name": machine, "label": paper_label(lab), "group": g, **r,
                   "shap_file": p1.name} for r in crow]
     out.mkdir(parents=True, exist_ok=True)
-    f = out / f"paper-final-test-tinyhar-per-activity-fold{k}.csv"
+    f = out / f"paper-final-test-tinyhar-per-activity{'-enhance' if which == 'enhance' else ''}-fold{k}.csv"
     pd.DataFrame(rows).to_csv(f, index=False, lineterminator="\n")
     print(f"fold {k}: {len(rows)} rows -> {f.name}; check vs held-out per-subject LCI: max |diff| {worst:.2e}; "
           f"{time.perf_counter() - t0:.0f}s", flush=True)
@@ -203,9 +208,12 @@ def main() -> None:
     ap.add_argument("--out", default=None, help="default = --res")
     ap.add_argument("--machine-name", default=R.machine_name())
     ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--labels", choices=["all", "paper", "enhance"], default="all",
+                    help="paper = paper-final models only; enhance = plain OBC 80 / 90 %% only (cached where the "
+                         "enhancement study's held-out test ran: Ansel for folds 0-4)")
     a = ap.parse_args()
     for k in a.folds:
-        run_fold(k, Path(a.cache), Path(a.res), Path(a.out or a.res), a.check_only, a.machine_name)
+        run_fold(k, Path(a.cache), Path(a.res), Path(a.out or a.res), a.check_only, a.machine_name, a.labels)
 
 
 if __name__ == "__main__":

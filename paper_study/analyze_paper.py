@@ -268,9 +268,10 @@ def per_activity(root: Path, out: Path) -> None:
     from paper_study.per_activity import CLASS_NAMES
     keys = ["method", "level", "group", "class_name"]
     parts = []
-    fs = sorted((root / "test").glob("paper-final-test-tinyhar-per-activity-fold*.csv"))
+    fs = sorted((root / "test").glob("paper-final-test-tinyhar-per-activity*-fold*.csv"))
     if fs:
         a = pd.concat([pd.read_csv(f, dtype={"subject": str}) for f in fs], ignore_index=True)
+        a = a.drop_duplicates(["fold", "label", "group", "subject", "class_index"])
         a = a.join(parse_rid(a.label))
         folds = a.groupby(keys).fold.apply(lambda s: " ".join(map(str, sorted(set(s))))).rename("lci_folds")
         s = a.groupby(keys + ["seed", "subject"])[["lci_indep", "ceiling"]].mean().groupby(keys + ["subject"]).mean()

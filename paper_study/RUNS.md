@@ -98,8 +98,9 @@ Per-activity LCI (plan section 4) needs each fold's per-window SHAP, cached only
 test. On each machine (CPU, ≈ 30 s per fold; stops if a cache file is missing, never computes SHAP):
 
 ```powershell
-python -m paper_study.per_activity --folds 0 1      # 3050
-python -m paper_study.per_activity --folds 2 3 4    # 2080; commit results/paper-final/test/*per-activity*
+python -m paper_study.per_activity --folds 0 1                       # 3050 (done)
+python -m paper_study.per_activity --folds 2 3 4 --labels enhance    # 3050: plain OBC 80 / 90 % (done)
+python -m paper_study.per_activity --folds 2 3 4 --labels paper      # 2080; commit results/paper-final/test/*per-activity*
 ```
 
 Then `python -m paper_study.analyze_paper` again on the 3050.
