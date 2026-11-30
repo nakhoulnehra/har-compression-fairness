@@ -91,4 +91,15 @@ Writes `results/paper-final/analysis/`: `paper-validation-summary-per-method-and
 `paper-validation-paired-vs-pipeline.csv`, `paper-validation-all-models-per-fold-seed.csv`,
 `paper-test-summary-per-method-level-and-group.csv` (LCI per group, FA-LCI, occlusion, accuracy, pooled
 macro-F1), `paper-test-paired-vs-pipeline-per-subject.csv`, `paper-test-per-subject-seed-mean.csv`,
-`paper-lci-vs-sparsity-setting-a.png`.
+`paper-lci-vs-sparsity-setting-a.png`, `paper-validation-lci-vs-output-kl.csv`,
+`paper-test-per-activity-lci-and-accuracy.csv`.
+
+Per-activity LCI (plan section 4) needs each fold's per-window SHAP, cached only on the machine that ran its held-out
+test. On each machine (CPU, ≈ 30 s per fold; stops if a cache file is missing, never computes SHAP):
+
+```powershell
+python -m paper_study.per_activity --folds 0 1      # 3050
+python -m paper_study.per_activity --folds 2 3 4    # 2080; commit results/paper-final/test/*per-activity*
+```
+
+Then `python -m paper_study.analyze_paper` again on the 3050.

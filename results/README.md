@@ -945,36 +945,82 @@ link to segment attribution error); **PAM** = T in the mask choice only. HARTH i
 - 90 % validation, round 3: PAM (tangent rows in the mask choice only) 0.799 vs PA 0.798 (11 / 15 higher), occlusion
   0.689 vs 0.665, accuracy −0.47 pt → not adopted (accuracy guard −0.3 pt).
 
-## paper-final/ (2026-11-29, plan v3 `plan/paper-runs-plan.pdf`, commands `paper_study/RUNS.md`)
+## paper-final/ (2026-11-29 → 30, plan v3 `plan/paper-runs-plan.pdf`, commands `paper_study/RUNS.md`)
 Final paper runs. P = our pipeline (blended calibration → asymmetric interleaved OBC + refit → KL-chosen layer
-budget). Folds 0–1 on Ansel (3050) done; folds 2–4 on uni-2080 pending. Numbers below are folds 0–1 only, until
-`paper_study.analyze_paper` runs on all 5 folds.
+budget). Folds 0–1 on Ansel (3050), folds 2–4 on uni-2080; all 5 folds done. Pooled numbers: `analysis/`.
 
-### validation/paper-final-validation-tinyhar-fold{0,1}-Ansel-{pipe,abl,base,ftB}{k}-{models, candidates, candidate-lci, per-subject-lci}.csv, -config.json
-- What: HARTH inner val, folds 0–1, seeds 0–2 (bounds and Park: seed 0). pipe = P at 50/70/80/90 % with all 7
-  budgets scored; abl = table-4 ablations; base = Wanda / magnitude / OBC / SparseGPT (+ refit); ftB = Setting B.
-- Key numbers (mean lci_indep over 2 folds × seeds; original 0.930):
-  - P: 50 % 0.924, 70 % 0.895, **80 % 0.824, 90 % 0.730**. Wanda: 0.909 / 0.826 / 0.679 / 0.576. Magnitude:
-    0.912 / 0.843 / 0.685 / 0.517. OBC (equal cuts) 80 / 90 %: 0.757 / 0.597. SparseGPT: 0.599 / 0.391.
-  - Ablations 80 / 90 %: no blend 0.812 / 0.723; equal cuts 0.830 / 0.703; magnitude masks 0.749 / 0.587; no refit
-    0.826 / 0.652; 64 / 256 windows (80 %) 0.803 / 0.830; plain OBC 70 % 0.904 (P 0.895).
-  - Setting B 80 / 90 %: **P + KD 0.874 / 0.852**; LAMP + KD 0.810 / 0.729; magnitude + KD 0.782 / 0.685;
-    Park 80 % 0.777; Park (9A) 90 % 0.695; bounds of P + KD: ub 0.870 / 0.854, lb 0.798 / 0.689.
+### validation/paper-final-validation-tinyhar-fold{k}-{Ansel-{pipe,abl,base,ftB}{k} | uni-2080-{pipe,abl,base,ftB}}-{models, candidates, candidate-lci, per-subject-lci}.csv, -config.json
+- What: HARTH inner val, folds 0–4, seeds 0–2 (bounds + fmkd and Park: seed 0). pipe = P at 50/70/80/90 % with all
+  7 budgets scored; abl = table-4 ablations; base = Wanda / magnitude / OBC / SparseGPT (+ refit); ftB = Setting B.
+- Reproduction check: P = enhance_study PA on all 35 shared (fold, seed, level) pairs, max |Δ LCI| 1.1e-7.
+- Numbers: see `analysis/paper-validation-*` below.
 
-### test/paper-final-test-tinyhar-{A,extra,B}-fold{0,1}-per-subject.csv (held-out, 22 HARTH + 18 HAR70+ subjects)
-- What: every validation model of folds 0–1 (71 per fold: set A 40, extra 15, B 16) scored per subject and group:
-  LCI_indep, ceiling, occlusion LCI, accuracy, F1. Written by `paper_study.heldout`; logs in `test/logs/`.
-- Key numbers, FA-LCI (worse group), mean of seeds 0–2, fold 0 / fold 1 (ceiling 0.927 / 0.882):
-  - 80 %: **P 0.870 / 0.780**; Wanda 0.719 / 0.665; magnitude 0.765 / 0.657.
-  - 90 %: **P 0.795 / 0.695**; Wanda 0.679 / 0.548; magnitude 0.593 / 0.535. Older accuracy 90 %: P 75.5 / 80.2 %
-    (original 76.2 / 81.2), Wanda 65.8 / 71.9, magnitude 59.6 / 68.5.
-  - 70 / 50 % (seed 0, general / older LCI): fold 0 70 % P 0.923 / 0.906 vs Wanda 0.914 / 0.877; **fold 0 50 %
-    baselines higher (Wanda 0.948 / 0.917, P 0.909 / 0.915)**; fold 1 P best at both.
-  - Extra (seed 0, 80 / 90 %): OBC 0.835 / 0.708 (f0), 0.768 / 0.576 (f1); SparseGPT 0.663 / 0.533, 0.631 / 0.363.
-  - Ablations (seed 0, vs P 0.865 / 0.774 at 80 %, 0.808 / 0.684 at 90 %): at 90 % every removal loses (no blend
-    0.802 / 0.662, equal cuts 0.747 / 0.665, no refit 0.777 / 0.655, magnitude masks 0.623 / 0.564); at 80 % most
-    within 0.01 (equal cuts 0.868 / 0.766). 64 / 256 windows at 80 %: 0.849 / 0.773, 0.869 / 0.761.
-  - Setting B: **P + KD 80 % 0.874 / 0.784, 90 % 0.854 / 0.761** (3 seeds); seed 0 80 %: LAMP + KD 0.854 / 0.734,
-    magnitude + KD 0.847 / 0.723, Park 0.775 / 0.680; 90 %: LAMP + KD 0.810 / 0.649, magnitude + KD 0.775 / 0.549,
-    Park (9A) 0.756 / 0.584. Older accuracy after KD at 80 / 90 %: P 75.6 / 75.4 % (f0), 81.5 / 81.7 % (f1) =
-    original level.
+### test/paper-final-test-tinyhar-{A,extra,B}-fold{0..4}-per-subject.csv (held-out, 22 HARTH + 18 HAR70+ subjects)
+- What: every validation model per fold (71: set A 40, extra 15, B 16) scored per test subject and group:
+  LCI_indep, ceiling, occlusion LCI, accuracy, F1, predictions. Written by `paper_study.heldout`. Folds 2 and 4 have
+  23 test subjects per model row set, folds 0, 1, 3 have 22 (fold split). Logs (Ansel only) in `test/logs/`.
+- `paper-final-test-tinyhar-per-activity-fold{0,1}.csv` (`paper_study.per_activity`, from the SHAP cache, no new
+  SHAP): one row per (model, group, subject, true activity) with ≥ 3 explain windows: LCI_indep, ρ, Jaccard,
+  ceiling, n_windows (9548 rows per fold, 77 models incl. plain OBC 80 / 90 % from the enhancement study). Check:
+  per-subject LCI recomputed from the cache = the held-out CSV's lci_indep (max |diff| 0). Folds 2–4: to run on
+  uni-2080.
+- Numbers: see `analysis/paper-test-*` below.
+
+### analysis/ (`paper_study.analyze_paper`, 2026-11-30, all 5 folds)
+- `paper-validation-summary-per-method-and-level.csv` (mean over 5 folds × 3 seeds; lci_indep):
+  - P: 50 % 0.921, 70 % 0.907, **80 % 0.868, 90 % 0.798** (F1 0.836 / 0.830 / 0.827 / 0.800).
+  - Wanda 0.916 / 0.858 / 0.765 / 0.620; magnitude 0.909 / 0.871 / 0.761 / 0.614; OBC 80 / 90 % 0.817 / 0.685;
+    SparseGPT 0.717 / 0.476.
+  - Ablations 80 / 90 %: no blend 0.858 / 0.785; equal cuts 0.860 / 0.771; magnitude masks 0.823 / 0.694; no refit
+    0.865 / 0.747; plain OBC (v2 P) 0.867 / 0.763 (70 % 0.902); 64 / 256 windows (80 %) 0.849 / 0.863.
+  - Bounds of P (oracle budget): ub 0.884 / 0.815, lb 0.792 / 0.709 at 80 / 90 %.
+  - Setting B 80 / 90 %: **P + KD 0.882 / 0.861**; LAMP + KD 0.847 / 0.780; magnitude + KD 0.817 / 0.746;
+    Park 80 % 0.786; Park (9A) 90 % 0.756; P-ub + KD 0.874 / 0.862, P-lb + KD 0.827 / 0.767.
+- `paper-validation-paired-vs-pipeline.csv` (P − method, 15 (fold, seed) pairs, Wilcoxon one-sided):
+  - 80 %: Wanda +0.103, magnitude +0.107, OBC +0.052, SparseGPT +0.152 (all 15/15 or 13/15, p ≤ 2e-4).
+  - 90 %: Wanda +0.177, magnitude +0.184, OBC +0.113, SparseGPT +0.321 (15/15, p < 1e-4).
+  - Ablations significant at 90 % only for magnitude masks (+0.104), no refit (+0.051), plain OBC (+0.035),
+    equal cuts (+0.027); at 80 % only magnitude masks (+0.045) and n64 (+0.019). No blend n.s. at both.
+  - P vs its oracle ub: −0.016 / −0.018 (KL choice ≈ 0.02 below the best budget); vs lb +0.077 / +0.088.
+- `paper-test-summary-per-method-level-and-group.csv` (held-out, seed mean, 5 folds; original LCI 0.917, older
+  0.915, accuracy 0.843):
+  - FA-LCI (worse group) 80 / 90 %: **P 0.860 / 0.797**; Wanda 0.744 / 0.630; magnitude 0.758 / 0.633;
+    OBC 0.832 / 0.680; SparseGPT 0.718 / 0.522.
+  - Accuracy 80 / 90 %: P 0.836 / 0.827; Wanda 0.809 / 0.733; magnitude 0.819 / 0.730; OBC 0.836 / 0.738.
+  - Older-adult accuracy (original 76.3 %), 80 / 90 %: P 75.0 / 74.0 (cost −1.3 / −2.3 pt); equal cuts 76.3 / 74.1;
+    P + KD 75.9 / 75.6; LAMP + KD 76.2 / 75.4; Wanda 72.3 / 62.7. General adults: P 90.7 / 89.8 (original 90.8).
+  - Setting B FA-LCI 80 / 90 %: **P + KD 0.857 / 0.835**; LAMP + KD 0.830 / 0.767; magnitude + KD 0.819 / 0.718;
+    Park 80 % 0.762; Park (9A) 90 % 0.706 (accuracy 0.717).
+  - 50 % (seed 0): P 0.905 = magnitude 0.906 = Wanda 0.906 (no gain); 70 %: P 0.890 vs Wanda 0.860, magnitude 0.870.
+- `paper-test-paired-vs-pipeline-per-subject.csv` (P − method, 40 test subjects, seed mean):
+  - 80 %: vs Wanda +0.111 (40/40), magnitude +0.105 (40/40), OBC +0.037 (33/40), SparseGPT +0.145 (40/40),
+    LAMP + KD +0.038 (33/40), magnitude + KD +0.050 (36/40), Park +0.106 (39/40); all p < 1e-4.
+  - 90 %: vs Wanda +0.158, magnitude +0.157, OBC +0.115, SparseGPT +0.271 (all 40/40); accuracy +9 to +14 pt.
+  - Older group, 80 / 90 %: vs Wanda +0.081 / +0.135, magnitude +0.085 / +0.135 (18/18).
+  - Ablations at 90 %: magnitude masks +0.130 (39/40), no refit +0.035 (34/40), equal cuts +0.032 (28/40), plain
+    OBC +0.030 (34/40), all p ≤ 0.001; at 80 %: magnitude masks +0.049 (37/40), plain OBC +0.008 (p = 0.007),
+    equal cuts +0.011 (p = 0.03), no blend +0.021 (p = 0.002); n64 / n256 / no refit n.s.
+  - Setting A P vs P + KD: 80 % +0.008 (n.s.), 90 % −0.042 (KD better, 36/40); KD costs no accuracy (−0.5 / −1.1 pt
+    for P, i.e. KD slightly higher).
+  - 50 %: P vs Wanda / magnitude ≈ 0 (n.s. / p = 0.04–0.07).
+- `paper-test-per-subject-seed-mean.csv`, `paper-validation-all-models-per-fold-seed.csv`: inputs of the tables
+  above (one row per subject × method × level; one row per validation model).
+- `paper-lci-vs-sparsity-setting-a.png`: test LCI vs sparsity, Setting A methods.
+- `paper-validation-lci-vs-output-kl.csv` (plan section 4; Spearman, validation):
+  - Across Setting A models (P, baselines, ablations), mean of per-fold values, 50 / 70 / 80 / 90 %: LCI vs inner-val
+    KL −0.48 / −0.81 / −0.78 / −0.87; vs calibration KL −0.53 / −0.77 / −0.82 / −0.83; vs accuracy +0.37 / +0.68 /
+    +0.46 / +0.80. Output closeness tracks LCI at least as well as accuracy does.
+  - Inside P (7 budget candidates per model, 15 models per level): LCI vs own_kl (the selection KL) −0.48 / −0.63 /
+    −0.70 / −0.56; negative in 87 / 100 / 100 / 100 % of models. The KL pick is the LCI-best budget in 20 / 60 / 40 /
+    27 % of models; mean LCI lost to the best 0.015 / 0.006 / 0.016 / 0.018.
+- `paper-test-per-activity-lci-and-accuracy.csv` (plan section 4): per method, level, group and true activity:
+  LCI_indep + ceiling per (subject, activity) cell with ≥ 3 explain windows (**folds 0–1 only so far**, column
+  `lci_folds`; folds 2–4 need `per_activity` on uni-2080) and activity recall (all 5 folds); P − method columns.
+  - LCI, folds 0–1, general / older: walking is the hardest activity for every method (ceiling 0.870 / 0.855): 80 %
+    P 0.755 / 0.760, Wanda 0.585 / 0.603, magnitude 0.583 / 0.582, LAMP + KD 0.663 / 0.712; 90 % P 0.609 / 0.655,
+    P + KD 0.697 / 0.719, Wanda 0.389 / 0.430. Lying is the easiest (80 % P 0.891 / 0.860). P ≥ the best baseline (Wanda,
+    magnitude, OBC, SparseGPT) in every activity × group cell; margin largest on walking and stairs (80 % +0.07 to
+    +0.13, 90 % up to +0.22), smallest on lying / sitting / general standing at 80 % (+0.002 to +0.009).
+  - Older-adult accuracy cost of P at 80 % (all folds; original → P): walking 59.4 → 57.5 %, lying 85.0 → 83.0 %,
+    shuffling 75.0 → 73.8 %; standing / sitting unchanged (92.2 / 95.5 → 92.3 / 94.7). Older stairs recall is low
+    already in the original (35.8 / 32.7 %, 4–5 subjects with stairs).

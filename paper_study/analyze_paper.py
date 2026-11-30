@@ -11,6 +11,8 @@ PA is used as a reproduction check of P (same folds and seeds must give the same
 Test (40 subjects: 22 HARTH general, 18 HAR70+ older; HAR70+ subjects averaged over folds as in 9A): per subject,
 3-seed models are averaged over seeds; per (method, level) and group: LCI, FA-LCI = min(LCI older, LCI general),
 occlusion LCI, accuracy, pooled macro-F1, and per-subject paired tests vs P (one-sided Wilcoxon, P better).
+Plan section 4 (no new runs): LCI vs output KL on validation (across models, and inside P's 7 budget candidates);
+per-activity LCI (from paper_study.per_activity's CSVs, the folds present) and per-activity accuracy (all folds).
 """
 
 from __future__ import annotations
@@ -198,6 +200,111 @@ def test_tables(root: Path, out: Path) -> pd.DataFrame | None:
     return summ
 
 
+# ------------------------------------------------------------------------------ plan section 4: no-new-run analyses
+
+def _spearman(x, y) -> float:
+    from scipy import stats
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    ok = ~(np.isnan(x) | np.isnan(y))
+    if ok.sum() < 3 or np.ptp(x[ok]) == 0 or np.ptp(y[ok]) == 0:
+        return float("nan")
+    return float(stats.spearmanr(x[ok], y[ok]).statistic)
+
+
+def lci_vs_kl(val: pd.DataFrame | None, root: Path, out: Path) -> None:
+    """Explanation quality vs output closeness on validation. (a) Across the Setting A models of a level (P, the
+    baselines, the ablations; folds x seeds pooled, and the mean of the per-fold values): Spearman of LCI_indep with
+    the output KL on the inner-val windows (val_kl), on the calibration windows (cal_kl) and with accuracy.
+    (b) Inside P: across the 7 budget candidates of each model, Spearman of LCI_indep with own_kl (the KL that picks
+    the budget) and val_kl; how often the KL pick is the LCI-best candidate, and its LCI loss to that candidate."""
+    if val is None:
+        return
+    m = val[(val.source == "paper-final") & (val.stage != "bound")]
+    m = m[~m.method.str.contains("kd|fmkd", regex=True) & (m.method != "original")]
+    rows = []
+    for lev, g in m.groupby("level"):
+        for x in ("val_kl", "cal_kl", "accuracy"):
+            if x not in g:
+                continue
+            per_fold = [_spearman(gf[x], gf.lci_indep) for _, gf in g.groupby("fold")]
+            rows.append({"scope": "across Setting A models", "level": lev, "x": x, "n": int(g[x].notna().sum()),
+                         "n_methods": g.method.nunique(), "spearman_pooled": _spearman(g[x], g.lci_indep),
+                         "spearman_mean_of_folds": float(np.nanmean(per_fold)), "n_folds": len(per_fold)})
+    _, c = load_validation(root)
+    if len(c):
+        c = c[c.method == "P"]
+        per = []
+        for (k, rid), g in c.groupby(["fold", "run_id"]):
+            best = g.lci_indep.max()
+            pick = g[g.chosen_by_kl.astype(bool)]
+            per.append({"level": g.level.iloc[0], "rho_own_kl": _spearman(g.own_kl, g.lci_indep),
+                        "rho_val_kl": _spearman(g.val_kl, g.lci_indep),
+                        "kl_pick_is_lci_best": bool(len(pick) and pick.lci_indep.iloc[0] == best),
+                        "lci_loss_of_kl_pick": float(best - pick.lci_indep.iloc[0]) if len(pick) else np.nan})
+        per = pd.DataFrame(per)
+        for lev, g in per.groupby("level"):
+            for x in ("own_kl", "val_kl"):
+                rows.append({"scope": "inside P, 7 budget candidates per model", "level": lev, "x": x,
+                             "n": len(g), "n_methods": 1,
+                             "spearman_mean_of_models": g[f"rho_{x}"].mean(),
+                             "share_models_negative": float((g[f"rho_{x}"] < 0).mean()),
+                             "kl_pick_is_lci_best_share": g.kl_pick_is_lci_best.mean() if x == "own_kl" else np.nan,
+                             "lci_loss_of_kl_pick_mean": g.lci_loss_of_kl_pick.mean() if x == "own_kl" else np.nan})
+    t = pd.DataFrame(rows)
+    t.round(4).to_csv(out / "paper-validation-lci-vs-output-kl.csv", index=False, lineterminator="\n")
+    print(t.round(3).to_string())
+
+
+def _class_recall(y: str, pred: str) -> dict[int, tuple[int, int]]:
+    yy, pp = np.frombuffer(y.encode(), np.uint8) - 48, np.frombuffer(pred.encode(), np.uint8) - 48
+    return {int(c): (int((pp[yy == c] == c).sum()), int((yy == c).sum())) for c in np.unique(yy)}
+
+
+def per_activity(root: Path, out: Path) -> None:
+    """Held-out results per true activity, per (method, level, group): LCI_indep and its ceiling per (subject,
+    activity) cell with >= 3 explain windows (paper_study.per_activity, from the SHAP cache; folds present listed),
+    and accuracy (recall) of that activity per subject (all test windows, all 5 folds). Subjects as in the main
+    table: seeds averaged, HAR70+ subjects averaged over folds, then the mean over subjects. P - method per cell."""
+    from paper_study.per_activity import CLASS_NAMES
+    keys = ["method", "level", "group", "class_name"]
+    parts = []
+    fs = sorted((root / "test").glob("paper-final-test-tinyhar-per-activity-fold*.csv"))
+    if fs:
+        a = pd.concat([pd.read_csv(f, dtype={"subject": str}) for f in fs], ignore_index=True)
+        a = a.join(parse_rid(a.label))
+        folds = a.groupby(keys).fold.apply(lambda s: " ".join(map(str, sorted(set(s))))).rename("lci_folds")
+        s = a.groupby(keys + ["seed", "subject"])[["lci_indep", "ceiling"]].mean().groupby(keys + ["subject"]).mean()
+        lci = s.groupby(keys).mean().join(s.groupby(keys).size().rename("n_subjects_lci")).join(folds)
+        parts.append(lci)
+    if list((root / "test").glob("paper-final-test-tinyhar-*-per-subject.csv")):
+        d = load_test(root)
+        d = d.join(parse_rid(d.label.where(d.label != "original", "original-0pct-seed0")))
+        rec = []
+        for r in d.itertuples():
+            for c, (ok, n) in _class_recall(r.y, r.pred).items():
+                if n >= 3:
+                    rec.append((r.method, r.level, r.group, CLASS_NAMES[c], r.seed, r.subject, ok / n))
+        rec = pd.DataFrame(rec, columns=keys + ["seed", "subject", "accuracy"])
+        s = rec.groupby(keys + ["seed", "subject"]).accuracy.mean().groupby(keys + ["subject"]).mean()
+        parts.append(pd.concat([s.groupby(keys).mean(), s.groupby(keys).size().rename("n_subjects_acc")], axis=1))
+    if not parts:
+        return
+    t = pd.concat(parts, axis=1).reset_index()
+    p = t[t.method == "P"].set_index(["level", "group", "class_name"])
+    j = t.set_index(["level", "group", "class_name"])
+    for x in ("lci_indep", "accuracy"):
+        if x in t and x in p:
+            t[f"P_minus_this_{x}"] = (p[x].reindex(j.index).to_numpy() - j[x].to_numpy())
+    order = {c: i for i, c in enumerate(CLASS_NAMES)}
+    t = t.sort_values(["method", "level", "group", "class_name"], key=lambda s: s.map(order) if s.name ==
+                      "class_name" else s)
+    t.round(4).to_csv(out / "paper-test-per-activity-lci-and-accuracy.csv", index=False, lineterminator="\n")
+    show = t[t.method.isin(["original", "P", "wanda_fullrecon", "l1_fullrecon", "P_fmkd", "lamp_kd"])
+             & t.level.isin([0.0, 0.8, 0.9])]
+    print(show[[c for c in ("method", "level", "group", "class_name", "lci_indep", "ceiling", "accuracy",
+                            "n_subjects_lci", "lci_folds") if c in show]].round(3).to_string())
+
+
 def _w2(x) -> float:
     from scipy import stats
     x = np.asarray(x, dtype=float)
@@ -249,6 +356,8 @@ def main() -> None:
     val = validation_tables(root, out)
     test = test_tables(root, out)
     figure(val, test, out)
+    lci_vs_kl(val, root, out)
+    per_activity(root, out)
 
 
 if __name__ == "__main__":

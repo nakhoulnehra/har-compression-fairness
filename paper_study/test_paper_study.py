@@ -133,3 +133,22 @@ def test_heldout_ckpt_names_match_run_paper(tmp_path):
     rid = PS.run_id({"method": "P-ub", "level": 0.8, "seed": 0})
     assert H.ckpt_path(tmp_path, 3, "m", rid).name == "fold3-m-P-ub-80pct-seed0.pt"
     assert all(re.fullmatch(r"[A-Za-z0-9_\-]+-\d+pct-seed\d", i) for ids in H.SETS.values() for i in ids)
+
+
+def test_per_activity_rows_match_subject_lci():
+    import numpy as np
+    from lci.metric import compute_lci
+    import paper_study.per_activity as PA
+    rng = np.random.default_rng(0)
+    S0, S1 = rng.normal(size=(40, 48)), rng.normal(size=(40, 48))
+    Sm = S0 + 0.5 * rng.normal(size=(40, 48))
+    subj = np.array(["a"] * 20 + ["b"] * 20)
+    cls = np.array(([0] * 10 + [4] * 8 + [6] * 2) * 2)
+    rows, per_subject = PA.class_rows(S0, S1, Sm, subj, cls)
+    assert per_subject["a"] == compute_lci(S0[:20], Sm[:20], k=10, omega=0.5)["lci"]
+    assert {(r["subject"], r["class_name"]) for r in rows} == {(s, c) for s in "ab" for c in ("walking", "standing")}
+    r = next(r for r in rows if r["subject"] == "b" and r["class_index"] == 4)
+    m = (subj == "b") & (cls == 4)
+    assert r["n_windows"] == 8 and r["lci_indep"] == compute_lci(S0[m], Sm[m], k=10, omega=0.5)["lci"]
+    assert PA.paper_label("ENH_P80_s2") == "P-plainobc-80pct-seed2" and PA.paper_label("ENH_P90") == \
+        "P-plainobc-90pct-seed0" and PA.paper_label("P-80pct-seed1") == "P-80pct-seed1"

@@ -466,3 +466,11 @@ Not measured yet; replace with the real times after the runs.
     SparseGPT 63 s, P-l1mask 404 s, P + KD 401 s (KD 348 s on the GPU), LAMP + KD 186 s, Park 80 % 1809 s.
   - Held-out test (2 workers, 4 threads, one per fold, 20:07 → 23:17): 71 models per fold, ≈ 140–200 s per model;
     set A 40 models 6606 s, extra 15 models 2265 s, B 16 models 2296 s; ≈ 3.1 h per fold (estimate was 5–6 h).
+- Paper runs, plan v3, measured (uni-2080, folds 2–4; from `seconds_total` in the validation `-models.csv`):
+  - Validation block per fold (sum of model times, s), fold 2 / 3 / 4: pipeline 2669 / 2275 / 1913; ablations
+    5705 / 5050 / 4662; baselines 2566 / 2581 / 2523; Setting B 8716 / 7370 / 5351.
+  - Per model (mean): P 190 s, Wanda 81 s, magnitude 73 s, OBC 61 s, SparseGPT 58 s, P-l1mask 301 s, P + KD 378 s,
+    LAMP + KD 125 s, magnitude + KD 116 s, Park 80 % 1891 s; scoring a 9A Park model 42 s.
+  - Held-out test (folds 2–4): no log copied to the repo, so wall time not recorded here.
+- Paper analysis (`paper_study.analyze_paper`, Ansel CPU, all 5 folds, 2026-11-30): 15 s; 18 s with LCI vs KL and
+  per-activity tables. `paper_study.per_activity` (reads the SHAP cache, no SHAP): 23–32 s per fold (Ansel CPU).

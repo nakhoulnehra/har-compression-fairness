@@ -596,10 +596,14 @@ the per-window label strings lost their leading zeros: 4 rows of `results/enhanc
 `analyze_paper` restores them by zero-padding to `n_eval`).
 ```
 $env:PYTHONPATH = "bit-reduction-test"
-python -m pytest paper_study/test_paper_study.py -q                     # 9 pass (35 s, Ansel CPU)
+python -m pytest paper_study/test_paper_study.py -q                     # 9 pass (35 s, Ansel CPU); 10 pass after per_activity (50 s, 2026-11-30)
 # smoke (Ansel, 2026-11-29 morning; scratch output, deleted after the check): every stage type, fold 0
 python -m paper_study.run_paper --folds 0 --smoke --out <scratch>/smoke1 --threads 4 --g9a-machine nakhoul-3050 --stages ref pipe:P:0.8:0 pipe:P:0.5:0 pipe:P-norefit:0.8:0 pipe:P-uniform:0.9:0 pipe:P-l1mask:0.8:0 pipe:P-plainobc:0.7:0 pipe:P-noblend:0.8:0 pipe:P-n64:0.8:0 base:wanda_fullrecon:0.8:0 base:l1_fullrecon:0.8:0 base:obc_fullrecon:0.8:0 base:sparsegpt_fullrecon:0.8:0 ext:park_kd_9a:0.9:0 ft:P_fmkd:0.8:0 ft:P-ub_fmkd:0.8:0 ft:P-lb_fmkd:0.8:0 ft:l1_kd:0.8:0 ft:lamp_kd:0.8:0 ft:park_kd:0.8:0
 python -m paper_study.heldout --folds 0 --sets A extra B --smoke --ckpt-dir <scratch>/smoke1/ckpt --out <scratch>/smoke1/test --allow-missing
 python -m paper_study.analyze_paper --root <scratch>/an
 # real runs: paper_study/RUNS.md (validation block, merge + check, held-out test block, analysis)
+# 2026-11-30, Ansel, after all 5 folds were merged (CPU, no new SHAP: per_activity reads the SHAP cache only)
+python -m paper_study.analyze_paper
+python -m paper_study.per_activity --folds 0 1          # uni-2080: --folds 2 3 4 (its SHAP cache), then analyze_paper again
+python -m paper_study.analyze_paper
 ```
