@@ -398,7 +398,7 @@ python -m bitred.run_final_test --phase validation --folds 0 1 --device cuda --m
 python -m bitred.run_final_test --phase validation --folds 2 3 4 --device cuda --machine-name uni-2080        # ≈ 5 h
 #   merge results/har-final-test-ultrasmall/validation/ from both machines, then on one machine:
 python -m bitred.run_final_test --analyze-validation                # writes validation-complete.json; commit / pull it on both machines
-python -m bitred.run_final_test --phase test --folds 0 1 --device cuda --machine-name nakhoul-3050            # ≈ 3.6 h
+python -m bitred.run_final_test --phase test --folds 0 1 --device cuda --machine-name nakhoul-3050            # done 2026-11-30 (5.0 h, with --resume, PYTHONPATH=bit-reduction-test)
 python -m bitred.run_final_test --phase test --folds 2 3 4 --device cuda --machine-name uni-2080              # ≈ 6.9 h
 python -m bitred.run_final_test --analyze                           # after merging; -decision.json (H1-H3)
 # --resume continues either phase; each fold's test must run on the machine (and --machine-name) of its validation
