@@ -609,4 +609,7 @@ python -m paper_study.per_activity --folds 2 3 4 --labels enhance   # plain OBC 
 python -m paper_study.analyze_paper
 # uni-2080: python -m paper_study.per_activity --folds 2 3 4 --labels paper (done, commit ae2a5bb); then on Ansel, 2026-11-30 evening:
 python -m paper_study.analyze_paper                                  # per-activity table now on all 5 folds
+# 2026-12-02, Ansel (CPU, seconds, no new runs): paper figures + dataset summary -> results/paper-final/figures/
+# (matplotlib 3.9.2, pandas 3.1.1; reads analysis/*.csv, results/har-setup/, data/processed/har/har-recording-stats.csv)
+python -m paper_study.make_figures
 ```

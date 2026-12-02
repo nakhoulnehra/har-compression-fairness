@@ -1071,3 +1071,38 @@ budget). Folds 0–1 on Ansel (3050), folds 2–4 on uni-2080; all 5 folds done.
   - Older-adult accuracy cost of P at 80 % (all folds; original → P): walking 59.4 → 57.5 %, lying 85.0 → 83.0 %,
     shuffling 75.0 → 73.8 %; standing / sitting unchanged (92.2 / 95.5 → 92.3 / 94.7). Older stairs recall is low
     already in the original (35.8 / 32.7 %, 4–5 subjects with stairs).
+
+### figures/ (`paper_study.make_figures`, 2026-12-02; reads `analysis/*.csv`, `har-setup/` and `data/processed/har/har-recording-stats.csv` only, no new runs)
+Style: ours blue, strongest baseline orange, other baselines gray, uncompressed ceiling black dashed; dpi 200.
+Main metric FA-LCI = held-out test LCI of the worse group (general / older), seed mean, 5 folds.
+- `dataset-summary.csv`: HARTH 22 general adults, 34.8 h, 84,169 training (50 % overlap) / 42,248 test windows;
+  HAR70+ 18 older adults (5 walking aid, inferred), 12.6 h, 17,403 test windows, test only. Both: 2 accelerometers
+  (back + thigh), 6 channels, 50 Hz (HARTH S006 raw 100 Hz, resampled), 128-sample (2.56 s) windows, 7 classes.
+- `fig01-dataset-windows-per-activity-and-subjects-per-group.png`: test-window share per activity, HARTH vs HAR70+
+  (walking 21.7 vs 48.3 %, sitting 51.2 vs 21.5 %, stairs 2.8 vs 0.4 %); subjects 22 vs 18 (13 + 5 walking aid).
+- `fig02-headline-lci-vs-sparsity-ceiling-ours-bounds-best-and-standard-baseline.png`: per setting, ceiling 0.915,
+  P-ub, P, P-lb, best baseline, magnitude. A: P 0.905 / 0.890 / 0.860 / 0.797 at 50 / 70 / 80 / 90 %, +0.028 / +0.117
+  over the best (OBC) at 80 / 90 %. B: P + KD 0.857 / 0.835, +0.027 / +0.068 over LAMP + KD.
+- `fig03-bounds-50-90-ceiling-p-ub-p-best-baseline-p-lb.png`: Setting A, 90 %: ceiling 0.915, P-ub 0.797, P 0.797,
+  P-lb 0.715, OBC 0.680; P within 0.004 of P-ub at every level.
+- `fig04-lci-vs-sparsity-all-setting-a-methods.png`: 90 %: P 0.797, OBC 0.680, magnitude 0.633, Wanda 0.630,
+  SparseGPT 0.522; all tie at 50 %.
+- `fig05-paired-per-subject-lci-gain-of-p-over-each-baseline-80-90.png`: P − method per subject (40), 80 / 90 %:
+  Wanda +0.111 / +0.158, magnitude +0.105 / +0.157, OBC +0.037 / +0.115, SparseGPT +0.145 / +0.271, LAMP + KD
+  +0.037 / +0.035, magnitude + KD +0.050 / +0.083, Park + KD +0.106 / +0.093; 31–40 / 40 subjects, all p < 0.001.
+- `fig06-accuracy-vs-lci-tradeoff-80-90.png`: test accuracy vs FA-LCI; 90 %: P 82.7 % / 0.797, P + KD 83.8 % / 0.835,
+  LAMP + KD 83.8 % / 0.767, OBC 73.8 % / 0.680.
+- `fig07-older-vs-general-lci-per-method-80-90.png`: general / older LCI; P 0.879 / 0.860 (80 %), 0.807 / 0.797 (90 %);
+  older: OBC 0.833 / 0.697, Wanda 0.780 / 0.662 at 80 / 90 %.
+- `fig08-ablations-remove-one-part-of-p-80-90.png`: test LCI (40 subjects) drop vs full P (0.871 / 0.802): magnitude
+  masks −0.049 / −0.130, equal cuts −0.011 / −0.032, no refit −0.006 (n.s.) / −0.035, no blend −0.021 / −0.009,
+  plain OBC −0.008 / −0.030.
+- `fig09-setting-b-kd-fine-tuned-lci-80-90.png`: FA-LCI 80 / 90 %: P + KD 0.857 / 0.835, LAMP + KD 0.830 / 0.767,
+  magnitude + KD 0.820 / 0.718, Park + KD 0.762 / 0.706.
+- `fig10-validation-lci-vs-calibration-kl-and-vs-accuracy-80-90.png`: validation, Setting A models; Spearman (mean of
+  folds) LCI vs calibration KL −0.81 / −0.83, vs accuracy +0.46 / +0.80 at 80 / 90 %.
+- `fig11-per-activity-lci-gain-of-p-over-best-baseline-heatmap.png`: P − best of 7 baselines per activity × group:
+  90 % 14 / 14 cells ≥ 0 (+0.008 to +0.087); 80 % 12 / 14 (general standing −0.015, sitting −0.002).
+- `fig12-older-adult-accuracy-per-method-80-90.png`: older accuracy (original 76.3 %), 80 / 90 %: P 75.0 / 74.0,
+  P + KD 75.9 / 75.6, OBC 75.9 / 69.8, LAMP + KD 76.2 / 75.4, magnitude 73.6 / 63.6, Wanda 72.3 / 62.7,
+  SparseGPT 71.4 / 61.3.
