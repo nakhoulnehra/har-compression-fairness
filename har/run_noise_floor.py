@@ -1,6 +1,6 @@
-"""Step 8: noise floor per fold (plan Section 3 Step 8, Section 2.7).
+"""Noise floor per fold: what counts as a real explanation change, and the uncompressed ceiling.
 
-What counts as a real explanation change, measured before any compression result is seen:
+Measured before any compression result is seen:
     retrain noise   the frozen TinyHAR retrained with seeds 1, 2, 3 (seed 0 = the main model, the
                     model-selection checkpoint) -> LCI(seed 0, seed s), SHAP seed 0 for both
     SHAP noise      the seed-0 model with SHAP seeds 1, 2 vs SHAP seed 0 -> LCI(shap 0, shap s)
@@ -9,10 +9,10 @@ LCI: per subject, 48 segments, k = 10, omega = 0.5; target = the seed-0 model's 
 GradientExplainer nsamples 200 with the fold's 100-window background.
 
     tau_k = min over the 3 retrain seeds of LCI_val(seed 0, seed s), where LCI_val = the mean
-            per-subject LCI over the fold's 3 inner-validation HARTH subjects (the gate's metric).
-HAR70+ never enters tau_k (the gate stays leak-free); the general/older ranges are reported only.
-Acceptance (Step 8): per group, every SHAP-noise value is above every retrain-noise value; tau_k is
-written and reported next to Tulla's 0.85. The global tau = min_k tau_k is taken in Step 11.
+            per-subject LCI over the fold's 3 inner-validation HARTH subjects.
+HAR70+ never enters tau_k; the general/older ranges are reported only.
+Check: per group, every SHAP-noise value is above every retrain-noise value; tau_k is written and reported
+next to Tulla's 0.85. The global tau = min_k tau_k.
 
 Retraining uses the frozen setting exactly (har-frozen-model-config.json: Adam lr 1e-3, weight decay
 1e-4, batch 256, <= 30 epochs, early stopping patience 5 on inner-val pooled macro-F1) and the fold's
@@ -26,7 +26,7 @@ Usage (from the repo root, inside .venv):
 Writes results/har-noise-floor/ (results/har-noise-floor-smoke/ with --smoke), per fold k and machine:
     har-noise-floor-tinyhar-fold<k>-<machine>-per-subject-lci.csv     one row per (noise, seed, group, subject)
     har-noise-floor-tinyhar-fold<k>-<machine>-group-summary.csv       per (group, noise): the 3 or 2 group means
-    har-noise-floor-tinyhar-fold<k>-<machine>-tau.csv                 tau_k (read by the XGP gate and pilot)
+    har-noise-floor-tinyhar-fold<k>-<machine>-tau.csv                 tau_k (read_tau)
     har-noise-floor-tinyhar-fold<k>-<machine>-retrained-models.csv    seeds 1-3: epochs, inner-val F1, time
     ...-config.json and logs/...log
 """
@@ -54,7 +54,7 @@ from .models import build_model
 from .paths import (BACKGROUND_CSV, EXPLAIN_WINDOWS_CSV, MODEL_SELECTION_DIR, NOISE_FLOOR_CKPT_DIR, NOISE_FLOOR_DIR,
                     NOISE_FLOOR_SMOKE_CKPT_DIR, NOISE_FLOOR_SMOKE_DIR, SHAP_CACHE_DIR)
 from .run_model_selection import subsample
-from .run_sanity_walking_aid import load_fold_model
+from .run_baseline_gap import load_fold_model
 from .train import TrainConfig, predict_proba, pooled_macro_f1, set_seed, train_model
 
 FROZEN_CONFIG = MODEL_SELECTION_DIR / "har-frozen-model-config.json"
@@ -63,6 +63,36 @@ SHAP_SEEDS = (1, 2)
 NSAMPLES, K, OMEGA, TULLA_TAU = 200, 10, 0.5, 0.85
 GROUPS = ("inner_val", "general", "older")
 SMOKE = {"epochs": 1, "n_train": 600, "n_val": 200, "per_subject": 3, "n_older_subjects": 3, "nsamples": 20}
+
+
+# ------------------------------------------------------------------------------ readers of the committed files
+
+def read_tau(k: int, smoke: bool, machine: str | None) -> tuple[float, str]:
+    """tau_k of fold k from its committed tau file (machine = whose run; None = the only one)."""
+    d = NOISE_FLOOR_SMOKE_DIR if smoke else NOISE_FLOOR_DIR
+    found = sorted(d.glob(f"har-noise-floor-tinyhar-fold{k}-*-tau.csv"))
+    if machine:
+        found = [p for p in found if p.name == f"har-noise-floor-tinyhar-fold{k}-{machine}-tau.csv"]
+    if len(found) != 1:
+        raise FileNotFoundError(f"need exactly one fold-{k} tau file in {d} (run `python -m har.run_noise_floor "
+                                f"--folds {k}` first, or pass --noise-floor-machine / --tau); found {found}")
+    row = pd.read_csv(found[0]).iloc[0]
+    assert int(row.fold) == k
+    return float(row.tau_k), str(found[0])
+
+
+def read_ceiling(k: int, smoke: bool, machine: str | None) -> tuple[float, str]:
+    """The inner-val SHAP-noise LCI of fold k (the uncompressed ceiling) from its committed group summary."""
+    d = NOISE_FLOOR_SMOKE_DIR if smoke else NOISE_FLOOR_DIR
+    found = sorted(d.glob(f"har-noise-floor-tinyhar-fold{k}-*-group-summary.csv"))
+    if machine:
+        found = [p for p in found if p.name == f"har-noise-floor-tinyhar-fold{k}-{machine}-group-summary.csv"]
+    if len(found) != 1:
+        raise FileNotFoundError(f"need exactly one fold-{k} noise-floor group summary in {d}; found {found} "
+                                "(pass --noise-floor-machine)")
+    g = pd.read_csv(found[0])
+    row = g[(g.group == "inner_val") & (g.noise == "shap")]
+    return float(row["mean"].iloc[0]), str(found[0])
 
 
 # ------------------------------------------------------------------------------ summaries (tested)
@@ -77,7 +107,7 @@ def tau_from_rows(df: pd.DataFrame) -> float:
 
 def group_summary(df: pd.DataFrame) -> pd.DataFrame:
     """Per (group, noise): the per-seed subject means (3 retrain, 2 SHAP), their mean / min / max, and per
-    group whether every SHAP-noise value is above every retrain-noise value (Step 8 acceptance)."""
+    group whether every SHAP-noise value is above every retrain-noise value."""
     rows = []
     for (group, noise), d in df.groupby(["group", "noise"], sort=False):
         v = d.groupby("seed").lci.mean()
@@ -249,7 +279,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--folds", type=int, nargs="+", required=True)
     ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    ap.add_argument("--threads", type=int, default=None, help="torch.set_num_threads (plan: 8 Nakhoul, 10 Aya)")
+    ap.add_argument("--threads", type=int, default=None, help="torch.set_num_threads (8 on nakhoul-3050, 10 on aya-laptop)")
     ap.add_argument("--machine-name", default=R.machine_name())
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()

@@ -1,4 +1,4 @@
-"""Merge the model-choice results of all machines, apply the selection rule (plan 2.9) and freeze the
+"""Merge the model-choice results of all machines, apply the selection rule and freeze the
 chosen model.
 
 Usage (from the repo root, after copying every machine's results/har-model-selection/ files here):

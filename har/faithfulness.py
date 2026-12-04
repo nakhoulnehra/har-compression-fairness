@@ -1,4 +1,4 @@
-"""Deletion faithfulness (plan Section 2.7).
+"""Deletion faithfulness.
 
 For each window, the k segments (of the 48 = 6 axes x 8 time segments of 16 samples) with the largest
 SHAP values for the target class (descending, stable ties) are replaced by the background mean at the

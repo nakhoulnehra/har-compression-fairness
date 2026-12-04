@@ -1,4 +1,4 @@
-"""The three compression families (spec 2.4). Each starts from a deepcopy of the teacher."""
+"""The three compression families. Each starts from a deepcopy of the teacher."""
 
 from __future__ import annotations
 

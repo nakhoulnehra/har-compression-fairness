@@ -1,6 +1,6 @@
-"""Window extensions of lci/metric.py used by the HAR noise floor and the XGP gate (plan 2.6, 2.10).
+"""Window extensions of lci/metric.py used by the HAR experiments.
 
-Covered: aggregate_time_segments and compute_lci_by_subject. fa_lci and its tests come with Step 11.
+Covered: aggregate_time_segments and compute_lci_by_subject.
 """
 
 import numpy as np

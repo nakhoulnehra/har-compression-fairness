@@ -1,4 +1,4 @@
-"""Seeding, teacher training (spec 2.3) and evaluation."""
+"""Seeding, teacher training and evaluation."""
 
 from __future__ import annotations
 

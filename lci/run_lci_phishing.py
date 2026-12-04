@@ -1,4 +1,4 @@
-"""LCI reproduction on Phishing Websites / ResidualMLP (plan/LCI_IMPLEMENTATION.md, Section 3).
+"""LCI reproduction on Phishing Websites / ResidualMLP.
 
 Usage (from the repo root):
     python -m lci.run_lci_phishing                              # seeds 0-4, shap_seed 0
@@ -9,7 +9,7 @@ macro-F1, SHAP (GradientExplainer) and compute_lci(teacher, model). Also measure
 floor: SHAP noise (same teacher, shap_seed vs shap_seed+1) and retraining noise (teacher seed s
 vs seed s+1).
 
-Writes (all paths defined in lci/paths.py) into results/lci-phishing-reproduction/:
+Writes (all paths defined in lci/paths.py) into results/supplementary/lci-phishing-reproduction/:
     lci-phishing-runs-per-seed-method.csv        one row per (seed, method)
     lci-phishing-summary-vs-paper.csv            mean +- std over seeds vs the paper
     lci-phishing-noise-floor.csv                 SHAP-noise and retraining-noise LCI

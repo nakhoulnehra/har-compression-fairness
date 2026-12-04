@@ -1,13 +1,13 @@
-"""Low-bit diagnostic (baselines only, no new method; 2026-11-24): below ~30 KB, does the best existing
-compression silently break explanations, or hurt one group more?
+"""Low-bit quantization (existing methods only): below ~30 KB, does compression silently break explanations, or
+hurt one group more?
 
 Every model starts from the frozen TinyHAR of the fold (seed 0, model-selection checkpoint, 54,273 parameters,
 212 KB in float32). No retraining and no fine-tuning anywhere:
     ptq_pc4, ptq_pc3, ptq_pc2   per-output-channel symmetric weight PTQ (har.compression.ptq_per_channel) of
-                                every prunable tensor plus the head (the tensors of the plan's ptq_symmetric)
-    lamp_recon 90%, 95%         round 4's unstructured LAMP + reconstruction baseline (har/xgp4.py): LAMP layer
-                                budgets (Lee et al. 2021) through the round-4 bounds, K = 5 nested L1 steps, ridge
-                                layer-wise reconstruction after each step on round 4's calibration set (<= 10
+                                every prunable tensor plus the head (the tensors of ptq_symmetric)
+    lamp_recon 90%, 95%         unstructured LAMP + reconstruction (har/pruning.py): LAMP layer budgets (Lee et
+                                al. 2021) through floors / protection bounds, K = 5 nested L1 steps, ridge
+                                layer-wise reconstruction after each step on the calibration set (<= 10
                                 training windows per (subject, class), seed 46). Reconstruction is a closed-form
                                 refit of kept weights on training windows, not gradient training. fp32 reference.
     lamp_recon + ptq_pc4        the same pruned models, then per-channel 4-bit PTQ (pruned weights stay 0)
@@ -15,13 +15,13 @@ Every model starts from the frozen TinyHAR of the fold (seed 0, model-selection 
 Size (har.compression.low_bit_size): kept values at their bit width + one fp32 scale per quantized row, plus
 (size_kb_with_bitmask) 1 bit per position of every pruned tensor.
 
-Windows, SHAP and metrics are Step 9A's (har/run_compression_grid.py: Context, assess): explain windows
+Windows, SHAP and metrics are the compression grid's (har/run_compression_grid.py: Context, assess): explain windows
 inner_val (3 HARTH subjects) / general (fold's HARTH test subjects) / older (18 HAR70+ subjects), GradientExplainer
 nsamples 200, SHAP seed 0, target = the original model's predicted class; LCI 48 segments, k = 10; accuracy and
 F1 on all of the group's windows; deletion faithfulness. tau_k and the ceilings come from the committed
-noise-floor files (fold 0-1 nakhoul-3050, 2-4 uni-2080, as the 9A analysis).
+noise-floor files (fold 0-1 nakhoul-3050, 2-4 uni-2080, as the compression-grid analysis).
     (1) validation = HARTH inner val, folds 0-4: LCI_val, worst-subject LCI_val, pooled F1_val, share below tau_k
-    (2) test = baseline measurement as 9A: older (HAR70+) vs general (HARTH), walking-aid (inferred) split,
+    (2) test = as the compression grid: older (HAR70+) vs general (HARTH), walking-aid (inferred) split,
         subjects pooled over folds, bootstrap CIs (10,000, seed 42)
 
 Usage (repo root, inside .venv):
@@ -58,20 +58,21 @@ from . import runlog as R
 from .compression import low_bit_size, prunable_tensors, ptq_per_channel, size_record
 from .data import find_windows, load_harth_windows, load_test_windows
 from .folds import load_folds
-from .paths import CHECKPOINT_DIR, DIAG_LOW_BIT_DIR, DIAG_LOW_BIT_SMOKE_DIR, NOISE_FLOOR_SMOKE_DIR
+from .paths import (CALIBRATION_WINDOWS_CSV, CHECKPOINT_DIR, DIAG_LOW_BIT_DIR, DIAG_LOW_BIT_SMOKE_DIR,
+                    NOISE_FLOOR_SMOKE_DIR)
+from .pruning import (PRUNE, bounded_budget, calibration_table, iterative_prune_budget, layerwise_reconstruct,
+                      unreconstructed_tensors)
 from .run_compression_grid import (FROZEN_CONFIG, GRID, SETTING, TEST_GROUPS, Context, FoldStore, assess,
                                    fa_lci_table, group_summary, load_fold_files, per_class_table, pool_subjects,
                                    safe_rate_table, stairs_table, window_meta)
-from .xgp3 import layerwise_reconstruct
-from .xgp4 import ROUND4, bounded_budget, iterative_prune_budget, unreconstructed_tensors
 
 PREFIX = "har-diag-lowbit-tinyhar"
 APREFIX = "har-diag-lowbit-a"
 DIAG = {"ptq_bits": (4, 3, 2), "lamp_levels": (0.9, 0.95), "lamp_ptq_bits": 4, "sens_bits": 2,
-        "K": ROUND4["K"], "damp": ROUND4["damp"], "cal_per_cell": ROUND4["cal_per_cell"],
-        "cal_seed": ROUND4["cal_seed"], "silent_tol": 0.01, "target_kb": 30}
+        "K": PRUNE["K"], "damp": PRUNE["damp"], "cal_per_cell": PRUNE["cal_per_cell"],
+        "cal_seed": PRUNE["cal_seed"], "silent_tol": 0.01, "target_kb": 30}
 SMOKE_D = {"K": 2}
-# whose (committed) noise-floor files give tau_k and the ceilings: as the 9A analysis (fold 3 = uni-2080)
+# whose (committed) noise-floor files give tau_k and the ceilings: as the grid analysis (fold 3 = uni-2080)
 NF_MACHINE = {0: "nakhoul-3050", 1: "nakhoul-3050", 2: "uni-2080", 3: "uni-2080", 4: "uni-2080"}
 FAMILIES = ("original", "ptq_per_channel", "pruning_recon", "pruning_recon_ptq", "layer_sensitivity")
 TABLES = ("per-subject-metrics", "per-subject-class-lci", "per-group-class-lci", "models")
@@ -108,30 +109,28 @@ def diag_plan(tensors: Sequence[str], with_layers: bool = True) -> list[dict]:
 # ------------------------------------------------------------------------------ one fold
 
 class DiagStore(FoldStore):
-    """Step 9A's fold store without the fine-tuning history (nothing is fine-tuned here)."""
+    """The compression grid's fold store without the fine-tuning history (nothing is fine-tuned here)."""
     TABLES = TABLES
 
 
 def calibration_windows(ctx: Context, smoke: bool):
-    """Round 4's calibration set for this fold (<= cal_per_cell training windows per (subject, class), seed
-    46), rebuilt with round 4's own function; for folds 0-1 it must equal round 4's saved table."""
-    from .run_xgp_pilot4 import cal_table_path, calibration_table, out_dir
-
+    """The calibration set of this fold (<= cal_per_cell training windows per (subject, class), seed 46); for
+    folds 0-1 it must equal the committed table in results/har-setup/."""
     tab = calibration_table(ctx.tr, smoke)
     idx = find_windows(ctx.tr, "harth_train", tab.window_id.tolist())
-    p = cal_table_path(out_dir(smoke), ctx.k)
+    p = CALIBRATION_WINDOWS_CSV.with_name(CALIBRATION_WINDOWS_CSV.name.format(k=ctx.k))
     match = None
-    if p.exists():
+    if p.exists() and not smoke:
         saved = pd.read_csv(p, dtype={"subject": str})
         match = saved.window_id.tolist() == tab.window_id.tolist()
-        if not match and not smoke:
-            raise RuntimeError(f"fold {ctx.k}: calibration windows differ from round 4's {p.name}")
+        if not match:
+            raise RuntimeError(f"fold {ctx.k}: calibration windows differ from the committed {p.name}")
     return torch.from_numpy(ctx.tr.X[idx]).to(ctx.dev), {"n_calibration": int(len(idx)),
-                                                         "calibration_matches_round4_table": match}
+                                                         "calibration_matches_committed_table": match}
 
 
 def lamp_recon_start(ctx: Context, level: float, cal_X: torch.Tensor, K: int, ckpt: Path):
-    """LAMP + reconstruction start (round 4's lamp_recon, deterministic), cached as a checkpoint."""
+    """LAMP + reconstruction start (lamp_recon, deterministic), cached as a checkpoint."""
     if ckpt.exists():
         ck = torch.load(ckpt, map_location="cpu", weights_only=False)
         net = copy.deepcopy(ctx.net0)

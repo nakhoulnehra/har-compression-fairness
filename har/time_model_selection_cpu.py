@@ -1,7 +1,7 @@
-"""CPU inference time and SHAP time per window for the model-choice candidates (plan 2.7, 2.9).
+"""CPU inference time and SHAP time per window for the model-choice candidates.
 
 Always runs on CPU (CUDA is hidden before torch is imported), so the numbers are comparable across
-candidates; run it on ONE machine (the plan: Aya's laptop) for all models.
+candidates; run it on ONE machine (Aya's laptop) for all models.
 
 Usage (from the repo root):
     python -m har.time_model_selection_cpu                  # all candidates

@@ -78,7 +78,7 @@ def _caused_by_ssl(e: BaseException | None) -> bool:
 
 
 def check_phishing(features, targets) -> None:
-    """Shape / label sanity checks from the spec, plus class counts (paper: 44:56)."""
+    """Shape / label sanity checks, plus class counts (paper: 44:56)."""
     assert features.shape == (11055, 30), f"unexpected features shape {features.shape}"
     assert targets.shape[0] == 11055, f"unexpected targets rows {targets.shape[0]}"
     counts = targets.iloc[:, 0].value_counts().sort_index()

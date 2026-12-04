@@ -1,10 +1,10 @@
-"""Tests for har/stats.py (plan Section 2.10, test_stats.py): the parts used from Step 5 on."""
+"""Tests for har/stats.py."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from har.run_sanity_walking_aid import WALKER_INFERRED, predictions, subgroups, subject_rows
+from har.run_baseline_gap import WALKER_INFERRED, predictions, subgroups, subject_rows
 from har.stats import bootstrap_group_gap_ci, mann_whitney, pool_over_folds
 
 
@@ -73,7 +73,7 @@ def test_ustad4_merge_on_labels_and_predictions():
     assert r["n_f1_classes_present"] == 3          # merged truth: walking, standing, sitting
 
 
-# ------------------------------------------------------------------------------ Step 9 additions (plan 2.8)
+# ------------------------------------------------------------------------------ compression-grid statistics
 
 from har.stats import (bootstrap_fa_lci_ci, bootstrap_mean_ci, cohens_dz, holm, paired_wilcoxon,  # noqa: E402
                        safe_rate)

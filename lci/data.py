@@ -1,4 +1,4 @@
-"""Load the raw Phishing Websites CSVs and apply the authors' preprocessing + split (spec 2.1)."""
+"""Load the raw Phishing Websites CSVs and apply the authors' preprocessing + split."""
 
 from __future__ import annotations
 

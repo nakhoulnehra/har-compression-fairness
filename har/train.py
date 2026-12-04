@@ -1,4 +1,4 @@
-"""Training, evaluation and metrics (plan Section 2.4).
+"""Training, evaluation and metrics.
 
 Every function that trains or tunes calls require_harth() on all data it receives: HAR70+ is test-only.
 """
@@ -190,7 +190,7 @@ XGB_DEFAULTS = {"n_estimators": 1024, "early_stopping_rounds": 30, "subsample": 
 
 def train_xgboost(train: Windows, val: Windows, params: dict, seed: int, device: str = "cpu",
                   log: Callable[[str], None] = print):
-    """Native xgboost API on HARTH-style window features, class-weighted like the deep models (plan;
+    """Native xgboost API on HARTH-style window features, class-weighted like the deep models (study;
     [HARTH] does not weight classes for XGB), early stopping on the validation multi-class error rate.
     Returns (booster, info)."""
     import xgboost as xgb

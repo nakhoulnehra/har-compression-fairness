@@ -1,7 +1,6 @@
-"""Older-like copies of HARTH windows (XGP pilot round 2, plan Section 2.5 (b)). HARTH windows only.
-
-A crude, seeded stand-in for slower, smaller movement, used (1) as a second validation window set
-and (2) as extra reference windows for the augmented keep-score. It is NOT HAR70+ data and never
+"""Label-free shifted copies of HARTH windows ("older-like"): a crude, seeded stand-in for slower, smaller
+movement, used only as a diagnostic in the OPEX probe (accuracy and output KL on shifted inner-val windows).
+It is NOT HAR70+ data and never
 reads it: every function that takes Windows calls require_harth, and the result stays a HARTH
 Windows object.
 
@@ -81,14 +80,13 @@ def older_like_windows(w: Windows, s: np.ndarray, a: np.ndarray) -> Windows:
     return v
 
 
-# ------------------------------------------------------------------------------ round 3: + per-sensor rotation
-# XGP round 3 (plan 2.5 (b), "Round 3 pre-registration", amended 2026-11-22 before any run): the older-like
-# transform gains a per-sensor random 3D rotation, applied after time_stretch and scale_movement. The back
+# ------------------------------------------------------------------------------ + per-sensor rotation
+# The older-like transform with rotation ("r3") gains a per-sensor random 3D rotation, applied after time_stretch and scale_movement. The back
 # and the thigh triplets are rotated independently: axis uniform on the unit sphere, angle ~ U(-15, 15)
 # degrees, x' = R x at every time step (gravity included, so the static postures change too). Rotation as
 # a wearable-data augmentation follows Um et al. (2017, ICMI); the +-15 degree bound is our a-priori choice,
-# not tuned. The round-2 functions above are unchanged (round 2 stays reproducible); s and a are drawn
-# exactly as in round 2, the rotation from two further, independent streams of the same seed.
+# not tuned. The functions above are unchanged; s and a are drawn exactly as by draw_older_like_params, the
+# rotation from two further, independent streams of the same seed.
 
 OLDER_LIKE_R3 = {**OLDER_LIKE, "rotation_deg": (-15.0, 15.0), "sensors": {"back": (0, 1, 2), "thigh": (3, 4, 5)},
                  "order": "time_stretch -> scale_movement -> rotate_sensors"}
@@ -138,12 +136,12 @@ def rotate_sensors(X: np.ndarray, axes: np.ndarray, angles_deg: np.ndarray) -> n
 
 
 def older_like_r3(X: np.ndarray, s: np.ndarray, a: np.ndarray, axes: np.ndarray, angles_deg: np.ndarray) -> np.ndarray:
-    """Round 3's older-like transform: time_stretch(s) -> scale_movement(a) -> rotate_sensors(axes, angles)."""
+    """The older-like transform with rotation: time_stretch(s) -> scale_movement(a) -> rotate_sensors(axes, angles)."""
     return rotate_sensors(older_like(X, s, a), axes, angles_deg)
 
 
 def older_like_windows_r3(w: Windows, s, a, axes, angles_deg) -> Windows:
-    """Round-3 older-like copies of HARTH windows (still a HARTH Windows object)."""
+    """Older-like copies with rotation of HARTH windows (still a HARTH Windows object)."""
     require_harth(w)
     v = w.select(np.arange(len(w)))
     v.X = older_like_r3(w.X, s, a, axes, angles_deg)

@@ -1,4 +1,4 @@
-"""Noise floor summaries (har/run_noise_floor.py; plan Section 2.7): tau_k and the per-group check."""
+"""Noise floor summaries (har/run_noise_floor.py): tau_k and the per-group check."""
 
 import numpy as np
 import pandas as pd

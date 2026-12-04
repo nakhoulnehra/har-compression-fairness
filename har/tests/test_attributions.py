@@ -1,7 +1,6 @@
-"""Tests for the expected-gradients surrogate (plan Section 2.10, test_attributions.py).
+"""Tests for the expected-gradients surrogate.
 
-Covered now: `eg_attributions` (in har/compression.py). The SHAP completeness and per-class ordering
-tests of this file come with the SHAP cache (Step 8).
+Covered: `eg_attributions` (in har/compression.py).
 """
 
 import numpy as np

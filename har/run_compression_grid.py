@@ -1,17 +1,15 @@
-"""Step 9: the compression grid (plan Section 3 Step 9; methods Section 2.5, metrics 2.6-2.7, statistics 2.8).
+"""Compression grid (supplementary): explanation drift and its subgroup gap under the standard compression
+methods (RQ1, RQ2), on the held-out test subjects. Its Park + KD 90 % models are also scored by the OPEX runs
+(opex.run_validation, stage ext:park_kd_9a). Further methods can be added with
+`register_method(Method(...), scorer=...)` on the same folds, windows, recipe and E_ft.
 
-Part A (decided 2026-11-21): the standard methods only, so explanation drift and its subgroup gap are
-measured (RQ1, RQ2, RQ0) before XGP's final version is designed. XGP is added later as one more
-registered method (`register_method(Method("xgp_kd", score="xgp", recipe="kd"), scorer=...)`) and runs
-on the same folds, windows, recipe and E_ft (part B); nothing in the grid itself changes.
-
-Per fold k (folds and machines as in STATUS.md), every model starts from the frozen TinyHAR of the fold
+Per fold k (folds 0, 1, 3 on nakhoul-3050; 2, 3, 4 on uni-2080), every model starts from the frozen TinyHAR of the fold
 (seed 0, model-selection checkpoint):
     PTQ        ptq8, ptq4 (per-tensor symmetric, primary) and ptq_tulla8, ptq_tulla4 (Tulla-style, secondary)
     pruning    30, 50, 70, 90% uniform per-tensor sparsity, head excluded, identical n_nonzero:
                l1 (CE), l1_kd, snip (CE), snip_kd; park and park_kd at 70% and 90% only (gamma_P = 1, EG m = 4)
                KD = 0.7 KL(T = 3) T^2 + 0.3 class-weighted CE to the original model's logits (har.compression.KD)
-               E_ft = 20 for every fine-tuned method (pilot round 2's epochs check), Adam lr 1e-4, seed 0
+               E_ft = 20 for every fine-tuned method, Adam lr 1e-4, seed 0
     scenarios  no_finetune (the pruned start of each score: l1, snip) and finetune (each method)
     references the original model; the noise-floor models (SHAP seeds 1, 2 and retrain seeds 1-3, from the
                noise-floor cache of this machine) scored with the same code, as a per-class noise reference
@@ -34,7 +32,7 @@ Usage (repo root, inside .venv):
     --resume continues an interrupted fold (finished model IDs are skipped); results are saved after every
     model. --smoke: tiny CPU check (results/har-compression-grid-smoke/).
 
-Writes results/har-compression-grid/, per fold k and machine (prefix har-grid-tinyhar-fold<k>-<machine>):
+Writes results/supplementary/har-compression-grid/, per fold k and machine (prefix har-grid-tinyhar-fold<k>-<machine>):
     -per-subject-metrics.csv    one row per (model, subject)
     -per-subject-class-lci.csv  one row per (model, subject, class) with >= 3 windows
     -per-group-class-lci.csv    one row per (model, group, class), the group's windows pooled
@@ -44,7 +42,7 @@ Writes results/har-compression-grid/, per fold k and machine (prefix har-grid-ti
                                 model ID, plus meta_window_id / meta_subject / meta_group / meta_class_index /
                                 meta_target_class / meta_walking_aid_inferred (row order of every array)
     -config.json, logs/
-and with --analyze results/har-compression-grid-analysis/har-grid-a-*.csv (see analyze()).
+and with --analyze results/supplementary/har-compression-grid-analysis/har-grid-a-*.csv (see analyze()).
 """
 
 from __future__ import annotations
@@ -77,9 +75,8 @@ from .paths import (GRID_ANALYSIS_DIR, GRID_ANALYSIS_SMOKE_DIR, GRID_CKPT_DIR, G
                     GRID_SMOKE_DIR, MODEL_SELECTION_DIR, NOISE_FLOOR_CKPT_DIR, NOISE_FLOOR_DIR, NOISE_FLOOR_SMOKE_CKPT_DIR,
                     NOISE_FLOOR_SMOKE_DIR, SHAP_CACHE_DIR)
 from .run_model_selection import subsample
-from .run_noise_floor import RETRAIN_SEEDS, SHAP_SEEDS, explain_sets, fold_background
-from .run_sanity_walking_aid import load_fold_model
-from .run_xgp_pilot import read_tau
+from .run_noise_floor import RETRAIN_SEEDS, SHAP_SEEDS, explain_sets, fold_background, read_tau
+from .run_baseline_gap import load_fold_model
 from .stats import (bootstrap_fa_lci_ci, bootstrap_group_gap_ci, bootstrap_mean_ci, holm, mann_whitney,
                     paired_wilcoxon, pool_over_folds, safe_rate)
 from .train import confusion, f1_from_confusion, pooled_macro_f1, predict_proba, subject_metrics
@@ -87,7 +84,7 @@ from .attributions import shap_cached
 from .compression import KD
 from .data import find_windows, load_harth_windows, load_test_windows
 from .models import build_model
-from .xgp import make_extra_loss
+from .pruning import park_extra_loss
 
 FROZEN_CONFIG = MODEL_SELECTION_DIR / "har-frozen-model-config.json"
 GRID = {"levels": (0.3, 0.5, 0.7, 0.9), "park_levels": (0.7, 0.9), "ptq_bits": (8, 4), "epochs": 20, "lr": 1e-4,
@@ -98,7 +95,7 @@ EXPLAIN_GROUPS = ("inner_val", "general", "older")
 TEST_GROUPS = ("general", "older")
 SETTING = ["method", "family", "scenario", "level"]
 N_BOOT, BOOT_SEED = 10_000, 42
-# Fold 3 runs on both machines (plan Step 9b); the analysis uses uni-2080's copy (decided 2026-11-21).
+# Fold 3 runs on both machines (cross-machine check); the analysis uses uni-2080's copy.
 # --use-machine overrides it; --smoke ignores it.
 FOLD_MACHINE_DEFAULT = {3: "uni-2080"}
 
@@ -242,7 +239,7 @@ def parse_confusion(s: str) -> np.ndarray:
 
 def accuracy_rows(y, pred, subjects) -> list[dict]:
     """Per subject: n_windows, accuracy, non-stair macro-F1 (classes present in the subject) and the
-    7 x 7 confusion matrix (rows = true). No per-subject stairs F1 [plan 2.7, Q11]."""
+    7 x 7 confusion matrix (rows = true). No per-subject stairs F1."""
     y, pred, subjects = map(np.asarray, (y, pred, subjects))
     rows = subject_metrics(y, pred, subjects)
     for r in rows:
@@ -583,7 +580,7 @@ def run_fold(args, k: int, harth: dict, test: dict, folds, frozen: dict) -> None
             print(f"\n=== fold {k} {mid}: start {score}, {m.recipe.upper()}" + (" + gamma_P L_AM" if m.park else "")
                   + f", E_ft {epochs}, lr {GRID['lr']:g}")
             net = copy.deepcopy(start)
-            extra = (make_extra_loss("park", X=ctx.Xtr, target=ctx.target_tr, reference=ctx.park_ref, baselines=ctx.bg,
+            extra = (park_extra_loss(X=ctx.Xtr, target=ctx.target_tr, reference=ctx.park_ref, baselines=ctx.bg,
                                      gamma=GRID["park_gamma_p"], m=S.get("park_m", GRID["park_m"]),
                                      seed=1 + GRID["seed"]) if m.park else None)
             info = finetune(net, ctx.tr, ctx.va, epochs=epochs, lr=GRID["lr"], seed=GRID["seed"], device=ctx.dev,
@@ -628,7 +625,7 @@ def run_fold(args, k: int, harth: dict, test: dict, folds, frozen: dict) -> None
 
 
 def fold_checks(models: pd.DataFrame, per_subject: pd.DataFrame) -> dict:
-    """Step 9 acceptance, per fold: identical n_nonzero per level across pruning models, head unpruned,
+    """Acceptance, per fold: identical n_nonzero per level across pruning models, head unpruned,
     E_ft epochs, PTQ-8 rho > 0.99 per group and accuracy within 0.5 pt of the original, n_skipped."""
     out = {}
     pr = models[models.family == "pruning"]
@@ -681,7 +678,7 @@ def _is_test(df: pd.DataFrame) -> pd.DataFrame:
 
 def pool_subjects(per_subject: pd.DataFrame, metrics: Sequence[str]) -> pd.DataFrame:
     """Test subjects only; one row per (setting, subject): a HARTH subject from its single test fold, a
-    HAR70+ subject averaged over its fold models [plan 2.8]. Adds `subgroup` (general,
+    HAR70+ subject averaged over its fold models. Adds `subgroup` (general,
     walking_aid_inferred, other_older)."""
     df = _is_test(per_subject)
     metrics = [m for m in metrics if m in df.columns]
@@ -725,7 +722,7 @@ def group_summary(pooled: pd.DataFrame, metrics: Sequence[str], n_boot: int = N_
 
 def fa_lci_table(pooled: pd.DataFrame, n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> pd.DataFrame:
     """Per setting: LCI_general, LCI_older, LCI_all (group-balanced and subject-weighted), the gap, the worst
-    group and FA-LCI = min(LCI_older, LCI_general) with its bootstrap CI [plan 2.7-2.8]."""
+    group and FA-LCI = min(LCI_older, LCI_general) with its bootstrap CI."""
     rows = []
     for key, d in _settings(pooled):
         o = d.loc[d.group == "older", "lci"].dropna().to_numpy()
@@ -750,7 +747,7 @@ def _method_order(methods) -> list[str]:
 
 
 def wilcoxon_table(pooled: pd.DataFrame, metrics: Sequence[str]) -> pd.DataFrame:
-    """Paired Wilcoxon per subject [plan 2.8]: (1) every pair of pruning methods within (scenario, level);
+    """Paired Wilcoxon per subject: (1) every pair of pruning methods within (scenario, level);
     (2) each fine-tuned method vs its no_finetune start at the same level. Populations: all test
     subjects (primary), general and older (secondary). Holm per (metric, comparison, scenario,
     population) over all levels and pairs. PTQ and references are described, not tested."""
@@ -789,7 +786,7 @@ def wilcoxon_table(pooled: pd.DataFrame, metrics: Sequence[str]) -> pd.DataFrame
 
 
 def safe_rate_table(per_subject: pd.DataFrame, tulla_tau: float = GRID["tulla_tau"]) -> pd.DataFrame:
-    """Safe-explanation rate [plan 2.8] at tau_k (the fold's), the global tau = min_k tau_k and 0.85:
+    """Safe-explanation rate at tau_k (the fold's), the global tau = min_k tau_k and 0.85:
     unit fold_setting = share of (fold x level) settings with the group-mean LCI (or FA-LCI) >= tau;
     unit subject = share of (fold x level x subject) rows with LCI >= tau. Per (method, scenario), over
     all levels ("all") and per level."""
@@ -873,7 +870,7 @@ def per_class_table(class_rows: pd.DataFrame, group_class_rows: pd.DataFrame | N
 
 
 def stairs_table(per_subject: pd.DataFrame, n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> pd.DataFrame:
-    """Stairs F1 pooled over the subjects of a group (never per subject) [plan 2.7], with a bootstrap CI
+    """Stairs F1 pooled over the subjects of a group (never per subject), with a bootstrap CI
     over subjects (resample subjects, pool their windows), plus pooled accuracy and 7-class macro-F1.
     A HAR70+ subject's windows are pooled over its fold models (confusion matrices summed)."""
     df = _is_test(per_subject)

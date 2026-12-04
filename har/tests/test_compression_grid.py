@@ -1,7 +1,7 @@
-"""Tests for the Step 9 grid runner har/run_compression_grid.py (plan Section 3 Step 9, part A).
+"""Tests for the compression grid runner har/run_compression_grid.py.
 
     plan        method registry and grid plan: Park only at 70/90%, every fine-tuned method E_ft = 20,
-                one no_finetune start per score and level, unique model IDs, XGP can be registered later
+                one no_finetune start per score and level, unique model IDs, a new method can be registered
     sizes       identical n_nonzero for every pruning method at a level; head never pruned
     PTQ         Tulla-style = lci.compression.ptq unchanged; quantizes every parameter
     metrics     per-subject and per-class LCI, retention, confusion round trip and pooled stairs F1
@@ -57,7 +57,7 @@ def test_grid_plan_method_subset_and_pending():
     assert [p["model_id"] for p in G.pending(plan, {"original", "l1-50pct-no_finetune"})] == ["l1-50pct-finetune"]
 
 
-def test_a_new_method_can_be_registered_like_xgp():
+def test_a_new_method_can_be_registered():
     calls = []
 
     def fake_scorer(ctx):
@@ -65,13 +65,13 @@ def test_a_new_method_can_be_registered_like_xgp():
         return {"w": torch.ones(1)}
 
     try:
-        G.register_method(G.Method("xgp_kd", score="xgp", recipe="kd"), scorer=fake_scorer)
-        plan = G.grid_plan(methods=("xgp_kd",), levels=(0.7,), ptq=())
-        assert [p["model_id"] for p in plan] == ["original", "xgp-70pct-no_finetune", "xgp_kd-70pct-finetune"]
-        assert G.SCORERS["xgp"]({"ctx": 1}) == {"w": torch.ones(1)} and calls
+        G.register_method(G.Method("new_kd", score="new", recipe="kd"), scorer=fake_scorer)
+        plan = G.grid_plan(methods=("new_kd",), levels=(0.7,), ptq=())
+        assert [p["model_id"] for p in plan] == ["original", "new-70pct-no_finetune", "new_kd-70pct-finetune"]
+        assert G.SCORERS["new"]({"ctx": 1}) == {"w": torch.ones(1)} and calls
     finally:
-        G.METHODS.pop("xgp_kd", None)
-        G.SCORERS.pop("xgp", None)
+        G.METHODS.pop("new_kd", None)
+        G.SCORERS.pop("new", None)
 
 
 # ------------------------------------------------------------------------------ sizes and PTQ

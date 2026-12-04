@@ -113,7 +113,7 @@ def test_plan():
 
 
 def test_lamp_recon_start_small(tmp_path):
-    from har.xgp4 import uniform_keep_counts
+    from har.pruning import uniform_keep_counts
 
     class Ctx:
         net0, dev = tinyhar(), "cpu"

@@ -1,4 +1,4 @@
-"""Plan Steps 1-2 (data part): build the HAR windows, folds and normalisation statistics, and write
+"""Build the HAR windows, folds and normalisation statistics, and write
 the setup summaries to results/har-setup/.
 
 Usage (from the repo root):
@@ -36,7 +36,7 @@ from .paths import (BACKGROUND_CSV, DROPPED_DATA_CSV, EXPLAIN_BACKGROUND_PER_FOL
 
 SPLIT_LABEL = {"harth_train": "train_50pct_overlap", "harth_test": "test_no_overlap",
                "har70plus_test": "test_no_overlap"}
-# Approximate counts in plan Section 1 (from the planning profile), for the +-5% acceptance check.
+# Approximate counts from the datasets' profile, for the +-5% acceptance check.
 PLAN_ESTIMATES = {"harth_train": 84_700, "har70plus_test": 17_500}
 
 
@@ -143,7 +143,7 @@ def window_rows(w, split, idx, extra=None) -> pd.DataFrame:
 
 
 def explain_and_background(windows, folds):
-    """The fixed explain windows (plan 2.2) and each fold's SHAP background, as ID tables."""
+    """The fixed explain windows and each fold's SHAP background, as ID tables."""
     test_fold = {s: f.fold for f in folds for s in f.test_general}
     parts = []
     for split in TEST_SPLITS:
@@ -246,13 +246,13 @@ def main() -> None:
     perfold = per_fold_table(explain, background, folds)
     perfold.to_csv(EXPLAIN_BACKGROUND_PER_FOLD_CSV, index=False)
 
-    # ---- console summary and acceptance checks (plan Steps 1-2)
+    # ---- console summary and acceptance checks
     print(f"build/load: {t_build:.1f} s")
     for key, w in windows.items():
         print(f"{key:15s} {len(w):7d} windows, {len(w.subjects):2d} subjects, mixed kept {(w.majority_share < 1).sum()}")
     for key, est in PLAN_ESTIMATES.items():
         n = len(windows[key])
-        print(f"  {key}: {n} vs plan estimate {est} ({100 * (n - est) / est:+.1f}%, acceptance +-5%)")
+        print(f"  {key}: {n} vs profile estimate {est} ({100 * (n - est) / est:+.1f}%, acceptance +-5%)")
     no_stairs = sorted(s for s in older if not np.isin(windows["har70plus_test"].y[windows["har70plus_test"].subject == s], STAIRS).any())
     print(f"HAR70+ subjects with no stairs rows: {sorted(rstats[(rstats.dataset == 'har70plus') & ~rstats.has_stairs_rows].subject)}")
     print(f"HAR70+ subjects with no stairs windows: {no_stairs}")

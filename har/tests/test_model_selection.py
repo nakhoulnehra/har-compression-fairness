@@ -1,5 +1,5 @@
 """Tests for the model-choice step: tuning subjects, no HAR70+ loading, resume, merging and the
-selection rule (plan 2.9, Step 4 acceptance)."""
+selection rule."""
 
 import numpy as np
 import pandas as pd

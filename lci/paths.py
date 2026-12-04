@@ -1,5 +1,5 @@
-"""Every path the LCI code reads or writes. All outputs go under the repo-root results/ folder,
-one subfolder per group of related runs, with descriptive kebab-case names (see CLAUDE.md)."""
+"""Every path the LCI code reads or writes. The LCI reproduction on Phishing is a supplementary experiment:
+its outputs go under results/supplementary/lci-phishing-reproduction/."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ RESULTS_DIR = REPO_ROOT / "results"
 PHISHING_DIR = REPO_ROOT / "data" / "raw" / "phishing"
 
 # Outputs of lci/run_lci_phishing.py: the LCI reproduction on Phishing / ResidualMLP
-LCI_PHISHING_DIR = RESULTS_DIR / "lci-phishing-reproduction"
+LCI_PHISHING_DIR = RESULTS_DIR / "supplementary" / "lci-phishing-reproduction"
 RUNS_CSV = LCI_PHISHING_DIR / "lci-phishing-runs-per-seed-method.csv"
 SUMMARY_CSV = LCI_PHISHING_DIR / "lci-phishing-summary-vs-paper.csv"
 NOISE_CSV = LCI_PHISHING_DIR / "lci-phishing-noise-floor.csv"

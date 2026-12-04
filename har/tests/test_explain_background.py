@@ -1,4 +1,4 @@
-"""Tests for the fixed explain windows and SHAP backgrounds (plan Section 2.2, Step 2)."""
+"""Tests for the fixed explain windows and SHAP backgrounds."""
 
 import numpy as np
 import pandas as pd

@@ -1,4 +1,4 @@
-"""Tests for har/faithfulness.py (plan Section 2.7, deletion faithfulness)."""
+"""Tests for har/faithfulness.py."""
 
 import numpy as np
 import pytest

@@ -1,4 +1,4 @@
-"""Tests for har/models.py and the single-output SHAP call (plan Section 2.10, test_models.py)."""
+"""Tests for har/models.py and the single-output SHAP call."""
 
 import numpy as np
 import pytest

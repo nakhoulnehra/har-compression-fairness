@@ -1,4 +1,4 @@
-"""SHAP GradientExplainer attributions (spec 2.5), cached on disk.
+"""SHAP GradientExplainer attributions, cached on disk.
 
 The cache is two files instead of one pair per model: an .npz holding every attribution
 array (one entry per key, e.g. "seed0_ptq4_shapseed0") and a .json mapping each key to the

@@ -1,4 +1,4 @@
-"""Load HARTH / HAR70+, resample to 50 Hz, split at gaps and cut labelled windows (plan Section 2.1).
+"""Load HARTH / HAR70+, resample to 50 Hz, split at gaps and cut labelled windows.
 
 Pipeline per recording:
     load_recording  -> drop extra index columns, parse timestamps, sanity asserts
@@ -390,7 +390,7 @@ TEST_ONLY_SPLITS = ("harth_test", "har70plus_test")
 
 def load_test_windows() -> dict[str, Windows]:
     """The two non-overlapping test splits (HARTH test + HAR70+), for evaluation-only steps after
-    the model freeze (Step 5 onwards). Never pass these to training code (require_harth guards it)."""
+    the model freeze (baseline gap onwards). Never pass these to training code (require_harth guards it)."""
     _check_cache()
     return _load_cache(TEST_ONLY_SPLITS)
 

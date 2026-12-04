@@ -1,4 +1,4 @@
-"""Importing the Step 6 timing script must not hide the GPU (it imports helpers from other scripts)."""
+"""Importing the timing script must not hide the GPU (it imports helpers from other scripts)."""
 
 import os
 import subprocess

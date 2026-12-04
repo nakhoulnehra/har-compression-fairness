@@ -1,4 +1,4 @@
-"""ResidualMLP teacher (spec 2.2) and the small KD student (spec 2.4c)."""
+"""ResidualMLP teacher and the small KD student."""
 
 from __future__ import annotations
 

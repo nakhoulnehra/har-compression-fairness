@@ -1,7 +1,7 @@
-"""Statistics over subjects (plan Section 2.8).
+"""Statistics over subjects.
 
 Unit = subject. Pooling over folds, Mann-Whitney U with rank-biserial r, the percentile bootstrap CI
-of a group gap (Step 5), and for the compression grid (Step 9): the paired Wilcoxon with the
+of a group gap (baseline gap), and for the compression experiments: the paired Wilcoxon with the
 matched-pairs rank-biserial r and Cohen's d_z, Holm, the bootstrap CI of a mean and of FA-LCI (with
 the paired difference between two methods), and the safe-explanation rate.
 """
@@ -82,7 +82,7 @@ def cohens_dz(a, b) -> float:
 def paired_wilcoxon(a, b) -> dict:
     """Two-sided Wilcoxon signed-rank of a vs b (pairs with a NaN dropped; zero_method="wilcox"), with the
     median and mean difference, the matched-pairs rank-biserial r = (W+ - W-) / (W+ + W-) over the
-    non-zero differences (r > 0: a tends to be larger) and Cohen's d_z [plan 2.8]."""
+    non-zero differences (r > 0: a tends to be larger) and Cohen's d_z."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     ok = np.isfinite(a) & np.isfinite(b)
     a, b = a[ok], b[ok]
@@ -140,7 +140,7 @@ def bootstrap_fa_lci_ci(older_A, general_A, older_B=None, general_B=None, lam: f
 
 
 def safe_rate(lci_values, tau: float) -> float:
-    """Share of the (finite) settings with LCI >= tau [plan 2.8]."""
+    """Share of the (finite) settings with LCI >= tau."""
     v = np.asarray(lci_values, float)
     v = v[np.isfinite(v)]
     return float((v >= tau).mean()) if len(v) else np.nan

@@ -1,4 +1,4 @@
-"""Tests for har/folds.py (plan Section 2.10, test_folds.py and the normalisation tests)."""
+"""Tests for har/folds.py."""
 
 import numpy as np
 import pytest

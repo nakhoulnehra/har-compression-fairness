@@ -18,7 +18,7 @@ gravity components" read as one value per axis (x, y, z); DC excluded from the f
 signal energy = mean of squares; total signal power = sum of |FFT|^2 / T; coefficient of variation
 = std / |mean| (0 when |mean| < 1e-8). The listed features give 8 x 17 + 15 + 1 + 3 = 155 of the
 paper's 161; the remaining 6 cannot be identified from the text and are left out. Min-max scaling
-[Sec 3.3, step 5] is not applied (it does not change tree models). Windows are the plan's 2.56 s, not
+[Sec 3.3, step 5] is not applied (it does not change tree models). Windows are this study's 2.56 s, not
 HARTH's 1 s [Sec 3.3] or Ustad's 5 s [Sec 2.3.2].
 """
 

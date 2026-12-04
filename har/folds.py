@@ -1,4 +1,4 @@
-"""Subject-wise folds, inner validation and leak-free normalisation statistics (plan Section 2.2).
+"""Subject-wise folds, inner validation and leak-free normalisation statistics.
 
 Every fold: HARTH subjects split into train / validation (3 subjects held out from training) / test
 ("general"); all 18 HAR70+ subjects are test-only ("older") in every fold.
@@ -130,7 +130,7 @@ def load_folds(path=None, harth_test_counts: dict[str, int] | None = None) -> li
 
 
 def tuning_sets(fold: FoldSplit) -> dict[str, tuple[str, ...]]:
-    """Model-selection tuning (plan 2.9, Q6): train on the fold's training subjects, score on its 3
+    """Model-selection tuning: train on the fold's training subjects, score on its 3
     validation subjects only. Its test subjects are returned so callers can assert they are unused."""
     return {"tuning_train": fold.train, "tuning_validation": fold.val, "never_used": fold.test_general}
 

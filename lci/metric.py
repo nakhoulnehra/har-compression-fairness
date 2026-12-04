@@ -99,7 +99,7 @@ def is_collapsed(lci: float, tau: float = COLLAPSE_TAU) -> bool:
     return lci < tau
 
 
-# ------------------------------------------------------------------ window extensions (HAR plan 2.6)
+# ------------------------------------------------------------------ window extensions (HAR)
 
 def aggregate_time_segments(A, seg_len: int = 16) -> np.ndarray:
     """(N, C, T) -> (N, C * T // seg_len): signed sum per (channel, segment), channel-major order

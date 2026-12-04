@@ -1,4 +1,4 @@
-"""SHAP attributions for one target output per window (plan Section 2.6).
+"""SHAP attributions for one target output per window.
 
     shap_target_class   single-output GradientExplainer, one call per target-class group
     shap_cached         the same, cached in data/processed/har/shap-cache/ (git-ignored), keyed by the
@@ -101,7 +101,7 @@ def shap_cached(model: nn.Module, background: torch.Tensor, X: torch.Tensor, tar
 # ------------------------------------------------------------------------------ LCI per subject
 
 def subject_lci(A_ref: np.ndarray, A: np.ndarray, subjects, k: int = 10, omega: float = 0.5) -> list[dict]:
-    """Per-subject LCI(reference, model) on the 48-segment features [plan 2.6]; (n, 6, 128) inputs
+    """Per-subject LCI(reference, model) on the 48-segment features; (n, 6, 128) inputs
     are aggregated first. One dict per subject (sorted), keys of compute_lci plus "subject"."""
     from lci.metric import aggregate_time_segments, compute_lci_by_subject
 

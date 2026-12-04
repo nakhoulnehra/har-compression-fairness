@@ -1,4 +1,4 @@
-"""Tests for har/data.py (plan Section 2.10, test_data.py). Synthetic tests always run; real-data
+"""Tests for har/data.py. Synthetic tests always run; real-data
 tests need data/raw/ (python data/download.py) and use the window cache."""
 
 import numpy as np

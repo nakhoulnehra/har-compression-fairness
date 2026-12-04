@@ -1,4 +1,4 @@
-"""Plan Step 4: model choice. Tune the candidates on fold 0, then train the chosen setting on every fold.
+"""Model choice. Tune the candidates on fold 0, then train the chosen setting on every fold.
 
 Usage (from the repo root; build the window cache first with `python -m har.build_windows`):
     python -m har.run_model_selection --stage tune  --device cuda --models cnn1d tinyhar deepconvlstm hart xgboost
@@ -50,7 +50,7 @@ from .train import TrainConfig, evaluate, predict_proba, set_seed, train_model, 
 
 SEED = 0
 TUNING_FOLD = 0
-# Equal tuning budget (plan 2.9): 4 settings per candidate. Width 1.0 = the paper's sizes (har/models.py).
+# Equal tuning budget: 4 settings per candidate. Width 1.0 = the paper's sizes (har/models.py).
 DEEP_GRID = [{"lr": 1e-3, "width": 1.0}, {"lr": 1e-3, "width": 0.5}, {"lr": 3e-4, "width": 1.0}, {"lr": 3e-4, "width": 0.5}]
 # depth 3 + eta 0.1 = [HARTH Sec 4.1, p12]; depth 3 + eta 0.5 = [Ustad Sec 2.3.3, p6]; depth 6 = our choice.
 XGB_GRID = [{"max_depth": 3, "learning_rate": 0.1}, {"max_depth": 3, "learning_rate": 0.5},

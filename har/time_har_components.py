@@ -1,8 +1,8 @@
-"""Step 6: timing benchmark of the frozen model's components on one machine (plan Section 3, Step 6).
+"""Timing benchmark of the frozen model's components on one machine (run before the compression experiments).
 
 Measures, on the frozen TinyHAR fold-k checkpoint and the fold's real windows, the cost of every part
-of Steps 8 + 9, then projects the per-fold wall-clock time of Steps 8 + 9 and compares it with the
-plan's Section 5 estimate (TinyHAR: 11.6 h per fold on Aya's machine, 5.9 h on Nakhoul's).
+of the noise floor and the compression grid, then projects their per-fold wall-clock time and compares it
+with the planning estimate (TinyHAR: 11.6 h per fold on Aya's machine, 5.9 h on Nakhoul's).
 
 Usage (from the repo root, inside .venv):
     python -m har.time_har_components --fold 0 --device cpu  --threads 10 --machine-name aya-laptop
@@ -22,13 +22,13 @@ Components (each a row of the components CSV):
     shap               single-output GradientExplainer, nsamples 200, fold background (100), on all
                        the fold's explain windows; seconds per window
     lci                per-subject LCI on 48 segments, one model pair
-Our method (keep-score, L_cons, gate) is not written yet: in the projection its fine-tuning epochs
-and targets are "estimated = Park's cost". Pruning masks are not attached here (the pruning code
-comes with Step 9), so the fine-tuning epochs are timed on the unpruned model.
+In the projection, a further attribution-based method ("ours") is charged at Park's measured cost per
+epoch ("estimated = Park's cost"). Pruning masks are not attached here, so the fine-tuning epochs are
+timed on the unpruned model.
 Inside park_epoch, CE uses train mode and the EG term eval mode (BatchNorm running statistics are
-not updated by the interpolated inputs); Step 9's finetune must use the same convention.
+not updated by the interpolated inputs), the convention of har.compression.finetune.
 
-Writes results/har-component-timing/ (or results/har-component-timing-smoke/ with --smoke):
+Writes results/supplementary/har-component-timing/ (or results/har-component-timing-smoke/ with --smoke):
     har-component-timing-tinyhar-fold<k>-<machine>-<device>.csv              one row per component
     har-component-timing-tinyhar-fold<k>-<machine>-<device>-projection.csv   Steps 8 + 9 per fold
     ...-config.json and logs/...log
@@ -53,21 +53,22 @@ from .compression import (park_am_loss, park_teacher_attributions, ptq_symmetric
                           snip_scores)
 from .data import Windows, find_windows, load_harth_windows, load_test_windows, require_harth
 from .folds import load_folds
-from .paths import BACKGROUND_CSV, EXPLAIN_WINDOWS_CSV, MODEL_SELECTION_DIR, RESULTS_DIR
+from .paths import (BACKGROUND_CSV, COMPONENT_TIMING_DIR, COMPONENT_TIMING_SMOKE_DIR, EXPLAIN_WINDOWS_CSV,
+                    MODEL_SELECTION_DIR)
 from .run_model_selection import subsample
-from .run_sanity_walking_aid import load_fold_model
+from .run_baseline_gap import load_fold_model
 from .train import class_weights, predict_proba, set_seed
 
 FROZEN_CONFIG = MODEL_SELECTION_DIR / "har-frozen-model-config.json"
-OUT_DIR, SMOKE_DIR = RESULTS_DIR / "har-component-timing", RESULTS_DIR / "har-component-timing-smoke"
+OUT_DIR, SMOKE_DIR = COMPONENT_TIMING_DIR, COMPONENT_TIMING_SMOKE_DIR
 
-FT = {"lr": 1e-4, "batch_size": 256, "m_park": 4, "gamma_p": 50.0, "snip_batches": 10}   # plan 2.5
+FT = {"lr": 1e-4, "batch_size": 256, "m_park": 4, "gamma_p": 50.0, "snip_batches": 10}
 FULL = {"ce_epochs": 2, "park_epochs": 1, "nsamples": 200, "n_train": None, "n_val": None,
         "n_explain": None, "n_test": None}
 SMOKE = {"ce_epochs": 1, "park_epochs": 1, "nsamples": 20, "n_train": 600, "n_val": 200,
          "n_explain": 8, "n_test": 400}
 
-# Work per fold for Steps 8 + 9 (plan Section 5, "Work per fold", main grid, no KD); n_ex = the fold's
+# Work per fold for the noise floor and the compression grid; n_ex = the fold's
 # explain windows, n_val = its inner-validation explain windows.
 WORK = {
     "noise_floor_epochs": 4 * 30,       # 4 trainings (seeds 0-3) x <= 30 epochs (upper bound)
@@ -81,7 +82,7 @@ WORK = {
     "eval_models": 4 + 16 + 4 + 8,      # models predicted on the fold's test windows
     "lci_pairs": 6 + 16 + 4 + 4 + 8,
 }
-PLAN_ESTIMATE_H = {"aya": 11.6, "nakhoul": 5.9}    # plan Section 5: TinyHAR, Steps 8 + 9 per fold
+PLAN_ESTIMATE_H = {"aya": 11.6, "nakhoul": 5.9}    # planning estimate: TinyHAR, noise floor + grid per fold
 
 
 def sync(device: str) -> None:
@@ -132,7 +133,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fold", type=int, default=0)
     ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    ap.add_argument("--threads", type=int, default=None, help="torch.set_num_threads (plan: 8 Nakhoul, 10 Aya)")
+    ap.add_argument("--threads", type=int, default=None, help="torch.set_num_threads (8 on nakhoul-3050, 10 on aya-laptop)")
     ap.add_argument("--machine-name", default=R.machine_name())
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
@@ -283,14 +284,14 @@ def main() -> None:
         key = next((k for k in PLAN_ESTIMATE_H if k in args.machine_name.lower()), None)
         plan_h = PLAN_ESTIMATE_H.get(key)
         pdf = pd.concat([pdf, pd.DataFrame([{"part": "total_steps_8_9_per_fold", "hours": total, "measured": False,
-                                             "note": f"plan Section 5 estimate for this machine: {plan_h} h"
+                                             "note": f"planning estimate for this machine: {plan_h} h"
                                                      + (f"; ratio {total / plan_h:.2f}; off by more than 30%: "
                                                         f"{abs(total / plan_h - 1) > 0.3}" if plan_h else "")}])])
         pdf.insert(0, "machine_name", args.machine_name); pdf.insert(1, "device", dev_name)
         pdf["park_over_ce_epoch"] = park_s / ce_s
         pdf["smoke"] = args.smoke
         R.write_csv(proj_csv, pdf)
-        print(f"\nPark / CE epoch cost: {park_s / ce_s:.2f}x (plan Section 5 assumed 3x; ours assumed 4x, here = Park)")
+        print(f"\nPark / CE epoch cost: {park_s / ce_s:.2f}x (planning assumed 3x; ours assumed 4x, here = Park)")
         print(pdf[["part", "hours", "measured"]].to_string(index=False))
 
         df = pd.DataFrame(rows)

@@ -1,27 +1,16 @@
-# Raw datasets are downloaded by data/download.py - never commit them
+# Raw datasets (written by data/download.py) and the copyrighted source papers
 data/raw/
-
-# Source papers (copyrighted PDFs, local reference only) - never commit
 papers/
 
-# Rebuildable caches (HAR window cache, later SHAP arrays and model weights) - never commit
+# Rebuildable caches: window cache, checkpoints, SHAP arrays. The frozen model-selection checkpoints in
+# data/processed/har/checkpoints/har-model-selection/ are tracked on purpose (every later stage starts from them).
 data/processed/
 
+# Smoke-run outputs (pipeline checks only, rebuilt in about a minute)
+results/*-smoke/
+
+# Python
 __pycache__/
 *.pyc
-
-# Smoke-run outputs (pipeline checks only, rebuilt in under a minute) - never commit
-results/har-model-selection-smoke/
-results/har-component-timing-smoke/
-results/har-xgp-pilot-smoke/
-
-# Local virtual environment - recreate with pip, never commit
 .venv/
-
-# Tool caches
 .pytest_cache/
-results/har-noise-floor-smoke/
-results/har-compression-grid-smoke/
-results/har-compression-grid-analysis-smoke/
-results/har-diagnostic-low-bit-smoke/
-results/har-final-test-ultrasmall-smoke/

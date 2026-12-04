@@ -1,4 +1,4 @@
-"""Tests for har/train.py and har/features.py (plan Section 2.10, test_train.py)."""
+"""Tests for har/train.py and har/features.py."""
 
 import numpy as np
 import pytest

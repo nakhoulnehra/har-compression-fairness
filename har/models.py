@@ -1,4 +1,4 @@
-"""Candidate HAR models (plan Section 2.3), written from the papers in papers/ (git-ignored); no
+"""Candidate HAR models, written from the papers in papers/ (git-ignored); no
 external code is used or copied.
 
 Citation keys (PDFs in papers/), cited below as [KEY section, page]:
@@ -10,15 +10,14 @@ Citation keys (PDFs in papers/), cited below as [KEY section, page]:
             papers/2022_ISWC____TinyHAR__A_Lightweight_Deep_Learning_Model_Designed_for_HAR (2).pdf
     [HART]  Ek, Portet & Lalanda, "Transformer-based Models to Deal with Heterogeneous Environments
             in Human Activity Recognition", arXiv 2209.11750v2   papers/2209.11750v2.pdf
-"our choice" = the paper does not state the value. "plan" = a decision in plan/HAR_IMPLEMENTATION.md
-that deliberately differs from the paper (same windows, classes, normalisation and training budget for
-every candidate). The full table is in plan/HAR_IMPLEMENTATION.md, Appendix A.
+"our choice" = the paper does not state the value. "study" = a choice of this study that deliberately
+differs from the paper (same windows, classes, normalisation and training budget for every candidate).
 
-Common to every model (plan, not from these papers): input (B, 6, 128) raw acceleration in g at 50 Hz
+Common to every model (study, not from these papers): input (B, 6, 128) raw acceleration in g at 50 Hz
 (2.56 s, as in [HART Sec 2.2, p4]); channels 0-2 back, 3-5 thigh; per-channel z-normalisation with
 statistics from the fold's HARTH training subjects, stored as buffers (channel-wise z-normalisation as
 in [HART Sec 2.2, p4]); 7 output logits; every backbone exposes its classification layer as `.head`
-(excluded from pruning, plan Q3). Width 0.5 halves the channel/unit counts uniformly, like the width
+(excluded from pruning). Width 0.5 halves the channel/unit counts uniformly, like the width
 multiplier [TINY Sec 4.1, p3] uses for DeepConvLSTM.
 """
 
@@ -125,7 +124,7 @@ class CNN1D(nn.Module):
       convolutions with kernels 6+12+12+32 would not fit, so some padding is implied), no
       normalisation layers (none stated), and global average pooling over time before the dense
       layers (not stated; flattening 128 x 128 into 512 units would add 8.4M parameters).
-    Not used (plan: equal budget for all candidates): SGD, lr 0.001, 80 epochs, no early stopping [Sec 4.1].
+    Not used (study: equal budget for all candidates): SGD, lr 0.001, 80 epochs, no early stopping [Sec 4.1].
     """
 
     def __init__(self, filters=128, kernels=(6, 12, 12, 32), fc_units=512, n_fc=2, dropout=0.4, **_):
@@ -160,7 +159,7 @@ class DeepConvLSTM(nn.Module):
     - dropout p = 0.5 on the inputs of every dense layer (both LSTMs, the output layer) [Sec 3.3, p9]
     - orthogonal weight initialisation                                          [Sec 3.3, p9]
     - prediction at the last time step                                          [Sec 4.2, p12]
-    Not used (plan): RMSProp lr 1e-3, decay 0.9, batch 100 [Sec 3.3]; last-sample labelling [Sec 4.2].
+    Not used (study): RMSProp lr 1e-3, decay 0.9, batch 100 [Sec 3.3]; last-sample labelling [Sec 4.2].
     """
 
     def __init__(self, filters=64, kernel=5, n_conv=4, lstm_hidden=128, lstm_layers=2, dropout=0.5, **_):
@@ -204,8 +203,8 @@ class TinyHAR(nn.Module):
     - our choice: 1 attention head (the text describes one scaled dot-product attention), FF hidden
       2F, dropout 0.2, ReLU after the fusion FC, attention scores from a linear layer with softmax
       over time, gamma initialised to 0 (none of these are stated).
-    Not used (plan): Adam lr 1e-4, decay to 10% on 5-epoch plateau, <= 150 epochs [Sec 4.1, p4]
-    (batch size 256 [Sec 4.1] is the plan's batch size too).
+    Not used (study): Adam lr 1e-4, decay to 10% on 5-epoch plateau, <= 150 epochs [Sec 4.1, p4]
+    (batch size 256 [Sec 4.1] is this study's batch size too).
     """
 
     def __init__(self, filters=28, n_conv=4, kernel=5, stride=2, heads=1, ff_mult=2, dropout=0.2, **_):
@@ -277,7 +276,7 @@ class HARTBlock(nn.Module):
     """[HART Sec 3.2, p8]: LN -> (accelerometer-wise MSA on half of the accelerometer embedding,
     d/4 | LightConv on the remaining halves of both sensors, d/2 | gyroscope-wise MSA on half of the
     gyroscope embedding, d/4) -> concatenated "with their original position kept in place" + residual
-    -> LN -> feed-forward + residual. Here accelerometer/gyroscope = back/thigh (plan)."""
+    -> LN -> feed-forward + residual. Here accelerometer/gyroscope = back/thigh (study)."""
 
     def __init__(self, d, heads, kernel, ff_mult, dropout, drop_path):
         super().__init__()
@@ -316,7 +315,7 @@ class HART(nn.Module):
       3 heads in EACH sensor-wise MSA (the paper says three per block), LightConv kernel sizes
       (3, 5, 7, 7, 7, 7), feed-forward hidden 2d, head feed-forward 1,024 units with Swish,
       DropPath rate 0.1 rising linearly with depth. These give 1,389,555 parameters (-3.9%).
-    Not used (plan): Adam lr 5e-4, batch 32, 200 epochs, label smoothing 0.1 [Sec 4.1] (class-weighted
+    Not used (study): Adam lr 5e-4, batch 32, 200 epochs, label smoothing 0.1 [Sec 4.1] (class-weighted
     training [Sec 4.1] is used, as for every candidate).
     """
 

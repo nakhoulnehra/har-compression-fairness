@@ -1,8 +1,7 @@
-"""Tests for the baseline parts of har/compression.py (plan Section 2.10, test_compression.py).
+"""Tests for the baseline parts of har/compression.py.
 
-Covered now: prunable tensors (head excluded), ptq_symmetric, SNIP-score pruning scores and Park's
-attribution-matching loss. Not yet: matched n_nonzero across methods, finetune, the keep-score and
-the gate (they come with the pruning code and our method, before Step 9).
+Covered: prunable tensors (head excluded), ptq_symmetric, SNIP-score pruning scores, Park's
+attribution-matching loss, matched n_nonzero, sizes and finetune.
 """
 
 import copy
@@ -187,7 +186,7 @@ def test_park_loss_zero_for_teacher_and_differentiable():
 
 
 # ------------------------------------------------------------------------------ pruning, size, finetune
-# (plan 2.10: matched n_nonzero, head never pruned, nominal sparsity exact, hand-counted sizes,
+# (matched n_nonzero, head never pruned, nominal sparsity exact, hand-counted sizes,
 #  pruned weights stay zero after finetune)
 
 from har.compression import E_FT, finetune, l1_scores, prune_by_score, size_record  # noqa: E402
@@ -259,7 +258,7 @@ def test_size_record_hand_count_toy():
 def test_finetune_keeps_pruned_weights_zero_ce_and_extra_loss():
     """TinyHAR has Conv, LSTM and attention (out_proj read directly by MHA): pruned weights must stay
     exactly zero after finetune, with CE only and with an attribution term (double backprop)."""
-    from har.xgp import lcons_loss
+    from har.compression import park_am_loss
     m = tinyhar()
     tr, va = fake_windows(48, seed=3), fake_windows(21, seed=4)
     bg = torch.from_numpy(fake_windows(10, seed=5).X)
@@ -269,8 +268,8 @@ def test_finetune_keeps_pruned_weights_zero_ce_and_extra_loss():
         with torch.no_grad():
             tgt = m(Xtr).argmax(1)
             A0 = torch.randn(len(tr), 48)
-        fn = (lambda net, idx: 0.5 * lcons_loss(net, Xtr[idx], tgt[idx], A0[idx], bg, m=2,
-                                                generator=torch.Generator().manual_seed(0))) if extra else None
+        fn = (lambda net, idx: 0.5 * park_am_loss(net, Xtr[idx], tgt[idx], A0[idx], bg, m=2,
+                                                  generator=torch.Generator().manual_seed(0))) if extra else None
         info = finetune(p, tr, va, epochs=2, batch_size=16, seed=0, extra_loss=fn, log=lambda s: None)
         assert info["epochs_run"] == 2 and len(info["history"]) == 2
         params = dict(p.named_parameters())

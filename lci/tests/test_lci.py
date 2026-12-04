@@ -1,4 +1,4 @@
-"""Unit tests for compute_lci (plan/LCI_IMPLEMENTATION.md, Section 2.7)."""
+"""Unit tests for compute_lci."""
 
 import numpy as np
 import pytest
