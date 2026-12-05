@@ -3,7 +3,8 @@
 Reads only:
   results/paper-final/analysis/*.csv         (every result figure)
   results/har-setup/*.csv                    (dataset figure: windows and subjects)
-  data/processed/har/har-recording-stats.csv (dataset summary: recorded hours, raw sampling period)
+  data/processed/har/har-recording-stats.csv (dataset summary: recorded hours, raw sampling period; written by
+                                              python -m har.build_windows)
 Writes results/paper-final/figures/fig*.png (dpi 200) and dataset-summary.csv.
 
 Main metric: held-out test LCI_indep. FA-LCI = the worse of the two groups' mean LCI (general adults, HARTH test
@@ -14,6 +15,7 @@ Setting B = compression + KD fine-tuning.
 """
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -633,6 +635,7 @@ def fig_older_acc(t) -> None:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t, pair, act, val, kl = load()
     fig_dataset()

@@ -2,7 +2,7 @@
 
 Measures, on the frozen TinyHAR fold-k checkpoint and the fold's real windows, the cost of every part
 of the noise floor and the compression grid, then projects their per-fold wall-clock time and compares it
-with the planning estimate (TinyHAR: 11.6 h per fold on Aya's machine, 5.9 h on Nakhoul's).
+with the compute estimate made before the runs (TinyHAR: 11.6 h per fold on aya-laptop, 5.9 h on nakhoul-3050).
 
 Usage (from the repo root, inside .venv):
     python -m har.time_har_components --fold 0 --device cpu  --threads 10 --machine-name aya-laptop
@@ -30,7 +30,8 @@ not updated by the interpolated inputs), the convention of har.compression.finet
 
 Writes results/supplementary/har-component-timing/ (or results/har-component-timing-smoke/ with --smoke):
     har-component-timing-tinyhar-fold<k>-<machine>-<device>.csv              one row per component
-    har-component-timing-tinyhar-fold<k>-<machine>-<device>-projection.csv   Steps 8 + 9 per fold
+    har-component-timing-tinyhar-fold<k>-<machine>-<device>-projection.csv   projected hours per fold of the noise
+                                                                             floor + compression grid (row total_steps_8_9_per_fold)
     ...-config.json and logs/...log
 """
 
@@ -253,7 +254,7 @@ def main() -> None:
         _, s = timed(lci_all, "cpu")
         add("lci", s, 1, "model pair", f"{len(np.unique(ex_subject))} subjects, k = 10")
 
-        # ---- projection of Steps 8 + 9 per fold
+        # ---- projection per fold: noise floor + compression grid (steps 8 and 9 of the study protocol)
         r = {x["component"]: x for x in rows}
         ce_s = float(np.median([x["seconds"] for x in rows if x["component"].startswith("ce_epoch")]))
         park_s = float(np.median([x["seconds"] for x in rows if x["component"].startswith("park_epoch")]))
@@ -272,7 +273,7 @@ def main() -> None:
             ("park_finetune_incl_tuning", WORK["park_ft_epochs"] * park_s * scale + r["park_targets"]["seconds"] * scale, True,
              f"{WORK['park_ft_epochs']} Park epochs + targets once"),
             ("ours_finetune_incl_tuning", WORK["ours_ft_epochs"] * park_s * scale + r["park_targets"]["seconds"] * scale, False,
-             "estimated = Park's cost (our method not implemented yet)"),
+             "estimated = Park's cost (measured before OPEX existed)"),
             ("ptq", WORK["ptq_calls"] * 2 * max(r["ptq8"]["seconds"], r["ptq4"]["seconds"]), True, "symmetric + Tulla-style, 8 and 4 bit"),
             ("shap", (WORK["shap_ex_models"] * n_ex + WORK["shap_val_models"] * n_val) * shap_w, True,
              f"({WORK['shap_ex_models']} x {n_ex} + {WORK['shap_val_models']} x {n_val}) windows at nsamples 200"),

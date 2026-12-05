@@ -35,7 +35,7 @@ import pandas as pd
 from . import runlog as R
 from .data import CLASS_NAMES
 from .models import ALL_MODELS, DEEP_MODELS, SOURCES, resolve_config
-from .paths import MODEL_SELECTION_DIR, MODEL_SELECTION_SMOKE_DIR
+from .paths import MODEL_SELECTION_DIR, MODEL_SELECTION_SMOKE_DIR, REPO_ROOT
 from .run_model_selection import COMPANION_SUFFIXES, SEED, grid, setting_id
 from .train import TrainConfig, f1_from_confusion
 
@@ -47,8 +47,8 @@ def read_rows(d, pattern: str) -> pd.DataFrame:
     files = sorted(p for p in d.glob(pattern) if not p.name.endswith(COMPANION_SUFFIXES))
     if not files:
         return pd.DataFrame()
-    df = pd.concat([pd.read_csv(p, dtype={"machine_name": str, "gpu_name": str}).assign(row_file=str(p)) for p in files],
-                   ignore_index=True)
+    df = pd.concat([pd.read_csv(p, dtype={"machine_name": str, "gpu_name": str})
+                    .assign(row_file=p.resolve().relative_to(REPO_ROOT).as_posix()) for p in files], ignore_index=True)
     df["gpu_name"] = df["gpu_name"].fillna("")
     return df[df.status == "done"]
 
@@ -150,7 +150,7 @@ def main() -> None:
                 problems.append(f"{m}: folds trained with different settings {sorted(set(f.setting_id))}")
         per_subject, confusions = [], {}
         for _, r in final.iterrows():
-            base = r.row_file[:-4]
+            base = str(REPO_ROOT / r.row_file)[:-4]
             per_subject.append(pd.read_csv(base + "-per-subject.csv", dtype={"subject": str, "machine_name": str}))
             confusions[(r.model, int(r.fold))] = pd.read_csv(base + "-confusion.csv", index_col=0).to_numpy()
         per_subject = pd.concat(per_subject, ignore_index=True)

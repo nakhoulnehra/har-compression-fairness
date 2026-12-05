@@ -162,9 +162,9 @@ def main() -> None:
     runs_df = pd.DataFrame(runs)
     summ = summarize(runs_df)
     noise_df = pd.DataFrame(noise)
-    runs_df.to_csv(RUNS_CSV, index=False, float_format="%.6f")
-    summ.to_csv(SUMMARY_CSV, index=False, float_format="%.6f")
-    noise_df.to_csv(NOISE_CSV, index=False, float_format="%.6f")
+    runs_df.to_csv(RUNS_CSV, index=False, float_format="%.6f", lineterminator="\n")
+    summ.to_csv(SUMMARY_CSV, index=False, float_format="%.6f", lineterminator="\n")
+    noise_df.to_csv(NOISE_CSV, index=False, float_format="%.6f", lineterminator="\n")
 
     pd.set_option("display.width", 200)
     print("\n=== Summary (mean +- std over seeds) ===")

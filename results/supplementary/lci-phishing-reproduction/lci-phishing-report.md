@@ -4,8 +4,9 @@ Reproduction of Tulla et al. (2026), Table 2, Phishing row, with our LCI impleme
 
 **Run:** 5 training seeds (0–4), split seed 42, SHAP seed 0, CPU.
 - Command: `python -m lci.run_lci_phishing --seeds 0 1 2 3 4 --shap_seed 0`.
-- **Regenerated on 2026-11-19 with torch 2.7.1+cpu** (shap 0.51.0) on Aya's machine (Lenovo ThinkPad E14 Gen 5). It took 489 s, 97 ± 9 s per seed. The project moved from torch 2.15 to 2.7.1 for the CUDA 11.1 GPU machine; the earlier run is summarised under [Version history](#version-history).
-- Unit tests: 12/12 LCI tests pass (`lci/tests/test_lci.py`, as part of `python -m pytest har/tests lci/tests`, 119/119).
+- **Regenerated on 2026-11-19 with torch 2.7.1+cpu** (shap 0.51.0) on aya-laptop (Lenovo ThinkPad E14 Gen 5; [environment/specs.md](../../../environment/specs.md)). It took 489 s, 97 ± 9 s per seed. The project moved from torch 2.15 to 2.7.1 for the CUDA 11.1 GPU machine; the earlier run is summarised under [Version history](#version-history).
+- Unit tests: the 12 LCI tests in `lci/tests/test_lci.py` and the 4 window-extension tests in
+  `lci/tests/test_lci_windows.py` pass (`python -m pytest lci/tests`).
 
 **Data:** Phishing Websites, UCI 327, 11,055 × 30, phishing : legitimate = 4,898 : 6,157 (44.3 : 55.7; paper 44 : 56). Split 7,738 / 1,658 / 1,659. Teacher: 71,298 parameters (paper: ≈ 72K).
 
@@ -85,7 +86,7 @@ Fixed-point rounding at 4 bits zeroes 80% of the parameters (14,601 of 71,298 re
 
 ## Version history
 
-The first run (Nakhoul's machine, torch 2.15.0, 817 s) gave the same pattern: the same 5/6 criteria passed, and the same two values (PTQ-8bit, KD) were flagged.
+The first run (nakhoul-3050, torch 2.15.0, 817 s) gave the same pattern: the same 5/6 criteria passed, and the same two values (PTQ-8bit, KD) were flagged.
 
 | | torch 2.15.0 | torch 2.7.1 |
 |---|---|---|

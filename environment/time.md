@@ -104,16 +104,30 @@ On nakhoul-3050 the 8 workers (2 threads each) of folds 0-1 ran in parallel, abo
 | `python -m lci.run_lci_phishing --seeds 0 1 2 3 4 --shap_seed 0` | aya-laptop (torch 2.7.1) | 489 s (97 s per seed) |
 | `python -m lci.time_lci_phishing_components --seed 0` | nakhoul-3050 / aya-laptop | 141.6 s / 194.6 s (SHAP 93 % / 89 % of it) |
 
-## 11. Reproduction checks of this repository (nakhoul-3050, CPU, 2026-12-04)
+## 11. Reproduction checks of this repository (nakhoul-3050, fresh clone, 2026-12-05)
+
+Every command of [requirements.md](requirements.md) run in a fresh clone (smoke mode for the training stages), with
+the project venv (torch `2.7.1+cu118`). A second fresh clone with a new venv built from `requirements.txt`
+(torch `2.7.1+cpu`) and freshly downloaded data ran the same commands except the GPU ones: every command succeeded,
+with the same identical outputs and times within 25 % (Phishing reproduction 954 s, its timing 174 s).
+"Identical" = byte-identical to the committed files.
 
 | Command | Time |
 |---|---|
-| `python data/download.py` into an empty folder (44/44 files OK) | 306 s |
-| `python -m pytest har/tests lci/tests opex/tests -q` (235 passed) | 104 s |
-| `python -m har.build_windows` (from the cache) | 11 s |
-| `python -m opex.analyze` / `python -m opex.make_figures` (outputs byte-identical to the committed ones) | 22 s / 10 s |
-| Smoke runs: noise floor / compression grid / grid `--analyze` / low-bit / low-bit `--analyze` | 14 / 65 / 12 / 31 / 9 s |
-| Smoke runs: OPEX validation (17 stages, CPU fine-tuning) / held-out test | 262 / 138 s |
+| `python data/download.py` into an empty folder (44/44 files OK) | 306 s (2026-12-04; network-bound) |
+| `python -m har.build_windows` without a cache (results/har-setup/ identical) / from the cache | 15 s / 11 s |
+| `python -m pytest har/tests lci/tests opex/tests -q` (235 passed) | 92 s |
+| `python -m har.run_baseline_gap` (all result CSVs identical) | 18 s |
+| `python -m har.select_model --merge-only` (merged tables identical) | 6 s |
+| `python -m har.run_compression_grid --analyze` / `python -m har.run_diagnostic_low_bit --analyze` (tables identical) | 22 s / 14 s |
+| `python -m opex.per_activity --folds 0 1` (from the SHAP cache; identical) | 42 s |
+| `python -m opex.analyze` / `python -m opex.make_figures` (identical) | 14 s / 5 s |
+| `python -m lci.run_lci_phishing --seeds 0 1 2 3 4 --shap_seed 0` / `python -m lci.time_lci_phishing_components --seed 0` | 847 s / 181 s |
+| Smoke: model selection (5 candidates, CPU) / CPU timing / `select_model` | 36 / 10 / 5 s |
+| Smoke: baseline gap / component timing / noise floor | 7 / 14 / 14 s |
+| Smoke: compression grid / grid `--analyze` / low-bit / low-bit `--analyze` | 66 / 13 / 31 / 9 s |
+| Smoke: OPEX validation (ref, OPEX, Wanda, OPEX + KD; CPU fine-tuning) / held-out test | 59 / 29 s |
+| Smoke on the GPU (`--device cuda`): model selection (TinyHAR) / component timing / noise floor | 13 / 13 / 15 s |
 
 ## Totals (recorded compute)
 
