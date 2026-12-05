@@ -142,6 +142,15 @@ compression grid's Park + KD 90 % model.
 - `dataset-summary.csv`: HARTH 22 adults, 34.8 h, 84,169 training / 42,248 test windows; HAR70+ 18 older adults (5 walking aid), 12.6 h, 17,403 test windows.
 - `fig01` dataset windows per activity and subjects per group; `fig02` headline FA-LCI vs sparsity with ceiling, OPEX bounds, best and standard baseline (A: OPEX 0.905 / 0.890 / 0.860 / 0.797; B: 0.857 / 0.835); `fig03` budget bounds (90 %: P-ub 0.797, OPEX 0.797, P-lb 0.715, OBC 0.680); `fig04` all Setting A methods; `fig05` per-subject gains of OPEX; `fig06` accuracy vs FA-LCI; `fig07` general vs older LCI (OPEX 0.879 / 0.860 at 80 %, 0.807 / 0.797 at 90 %); `fig08` ablations; `fig09` Setting B; `fig10` validation LCI vs calibration KL and vs accuracy; `fig11` per-activity gain heatmap; `fig12` older-adult accuracy per method.
 
+### figures-journal/ (`python -m opex.make_journal_figures`; reads `analysis/`, `har-setup/`, `../har-diagnostic-low-bit/` and `../har-baseline-gap/` only)
+
+The article versions of the figures: the same data and plotting code as `figures/`, without the slide-style titles
+and with OPEX (not P) in every label, at 300 dpi.
+
+- `fig01`-`fig12`: as in `figures/`.
+- `fig13-low-bit-quantization-fa-lci-vs-size-and-layer-sensitivity.png`: (a) test FA-LCI (same SHAP seed) against model size for PTQ 4 / 3 / 2 bit and LAMP + refit at 90 / 95 % (+ 4-bit), with bootstrap CIs (PTQ 3-bit 0.867 at 27.2 KB, 2-bit 0.556 at 20.7 KB); (b) inner-validation LCI drop when one tensor alone is 2-bit (convs.0 0.184).
+- `fig14-baseline-accuracy-per-subject-and-group.png`: accuracy of the uncompressed TinyHAR per held-out subject: general 90.8 %, older without walking aid 78.7 %, walking aid (inferred) 69.9 %.
+
 ### plain-obc-ablation/
 
 The ablation "plain OBC instead of asymmetric interleaved OBC" at 80 / 90 % (3 seeds) and the reproduction check of

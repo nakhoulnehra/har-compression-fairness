@@ -122,6 +122,7 @@ with the same identical outputs and times within 25 % (Phishing reproduction 954
 | `python -m har.run_compression_grid --analyze` / `python -m har.run_diagnostic_low_bit --analyze` (tables identical) | 22 s / 14 s |
 | `python -m opex.per_activity --folds 0 1` (from the SHAP cache; identical) | 42 s |
 | `python -m opex.analyze` / `python -m opex.make_figures` (identical) | 14 s / 5 s |
+| `python -m opex.make_journal_figures` (identical) | 6 s |
 | `python -m lci.run_lci_phishing --seeds 0 1 2 3 4 --shap_seed 0` / `python -m lci.time_lci_phishing_components --seed 0` | 847 s / 181 s |
 | Smoke: model selection (5 candidates, CPU) / CPU timing / `select_model` | 36 / 10 / 5 s |
 | Smoke: baseline gap / component timing / noise floor | 7 / 14 / 14 s |
