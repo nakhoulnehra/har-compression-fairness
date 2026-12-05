@@ -363,8 +363,8 @@ def build_all(force: bool = False, raw_dir: Path = RAW_DIR) -> dict[str, Windows
     if use_cache:
         PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
         np.savez(WINDOW_CACHE_NPZ, **{f"{k}__{a}": getattr(w, a) for k, w in windows.items() for a in Windows.ARRAYS})
-        wstats.to_csv(WINDOW_STATS_CSV, index=False)
-        rstats.to_csv(RECORDING_STATS_CSV, index=False)
+        wstats.to_csv(WINDOW_STATS_CSV, index=False, lineterminator="\n")
+        rstats.to_csv(RECORDING_STATS_CSV, index=False, lineterminator="\n")
         WINDOW_CACHE_META.write_text(json.dumps({"key": key, "version": PIPELINE_VERSION}), encoding="utf-8")
     return windows
 

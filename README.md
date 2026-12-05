@@ -52,15 +52,22 @@ ablations).
 ## Setup
 
 Python 3.11 and PyTorch 2.7.1 (CPU build on laptops, CUDA 11.8 build on GPU machines); full instructions in
-[environment/requirements.md](environment/requirements.md).
+[environment/requirements.md](environment/requirements.md). All runs used Windows 11; on Linux / macOS only the
+virtual-environment commands differ.
 
 ```bash
-py -3.11 -m venv .venv && .venv/Scripts/activate      # Linux/macOS: python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r environment/requirements.txt          # CPU; for a GPU see requirements.md
+git clone https://github.com/nakhoulnehra/har-compression-fairness.git
+cd har-compression-fairness
+py -3.11 -m venv .venv                               # Linux/macOS: python3.11 -m venv .venv
+.venv\Scripts\Activate.ps1                           # cmd: .venv\Scripts\activate.bat; Git Bash: source .venv/Scripts/activate; Linux/macOS: source .venv/bin/activate
+pip install -r environment/requirements.txt          # CPU; on a GPU machine install the CUDA build of torch first (requirements.md)
 python data/download.py                              # ~356 MB from the UCI repository, SHA-256 checked
 python data/verify_checksums.py                      # 44/44 files OK
-python -m pytest har/tests lci/tests opex/tests -q   # all tests pass
+python -m har.build_windows                          # window cache in data/processed/har/, results/har-setup/
+python -m pytest har/tests lci/tests opex/tests -q   # 235 passed
 ```
+
+Tests that use the real data are skipped when `data/raw/` or the window cache is missing; with both, all 235 run.
 
 ## Reproducing the study
 
@@ -81,8 +88,11 @@ about a minute. GPU stages take `--device cuda`. Times per machine: [environment
 | 9. Per-activity LCI, tables, figures | `python -m opex.per_activity --folds <k>`, `python -m opex.analyze`, `python -m opex.make_figures` | `results/paper-final/{test,analysis,figures}/` |
 | 10. LCI reproduction on Phishing (supplementary) | `python -m lci.run_lci_phishing --seeds 0 1 2 3 4 --shap_seed 0` | `results/supplementary/lci-phishing-reproduction/` |
 
-Step 5 also trains the Park + KD 90 % models that step 7 scores (`ext:park_kd_9a`). The exact per-machine commands
-(which folds ran where, worker splits) are in [environment/requirements.md](environment/requirements.md).
+Step 5 also trains the Park + KD 90 % models that step 7 scores (`ext:park_kd_9a`). `opex.per_activity` (step 9)
+computes no SHAP: it reads the SHAP cache that step 8 wrote, so it runs on the machine that ran step 8 for those
+folds. `opex.analyze` and `opex.make_figures` read only the committed CSVs and rebuild `analysis/` and `figures/`
+byte for byte from a fresh clone (after step 1). The exact per-machine commands (which folds ran where, worker
+splits) are in [environment/requirements.md](environment/requirements.md).
 
 ## Data
 

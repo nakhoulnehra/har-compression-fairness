@@ -99,8 +99,19 @@ def download(url: str, dest: Path) -> None:
         if not isinstance(e.reason, ssl.SSLError) or not shutil.which("curl"):
             raise
         print(f"  urllib TLS error ({e.reason.__class__.__name__}); retrying with curl")
-        subprocess.run(["curl", "-fL", "--retry", "3", "-o", str(tmp), url], check=True)
+        _download_curl(url, tmp)
     tmp.replace(dest)
+
+
+def _download_curl(url: str, tmp: Path, attempts: int = 5) -> None:
+    """curl, restarted from scratch when a transfer drops (the UCI server does not support resuming byte ranges)."""
+    for i in range(1, attempts + 1):
+        tmp.unlink(missing_ok=True)
+        r = subprocess.run(["curl", "-fL", "--retry", "3", "-o", str(tmp), url])
+        if r.returncode == 0:
+            return
+        print(f"  curl exit code {r.returncode} (attempt {i} of {attempts})")
+    raise RuntimeError(f"curl could not download {url} after {attempts} attempts")
 
 
 def _download_urllib(url: str, tmp: Path) -> None:

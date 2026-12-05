@@ -822,7 +822,7 @@ def safe_rate_table(per_subject: pd.DataFrame, tulla_tau: float = GRID["tulla_ta
 def per_class_table(class_rows: pd.DataFrame, group_class_rows: pd.DataFrame | None, n_boot: int = N_BOOT,
                     seed: int = BOOT_SEED) -> pd.DataFrame:
     """Where the drift happens: per setting and true activity class, the subject-mean LCI per group (each
-    subject pooled over folds as in plan 2.8) with bootstrap CIs, the older - general gap (bootstrap CI,
+    subject pooled over folds, as in pool_over_folds) with bootstrap CIs, the older - general gap (bootstrap CI,
     Mann-Whitney U), walking-aid (inferred) and other older; plus the pooled-window LCI per group (mean
     over folds) and, when the noise-floor references are present, their per-class LCI."""
     keys = SETTING + ["class_index", "class_name"]

@@ -82,7 +82,7 @@ def write_json(path: Path, obj) -> None:
 def write_csv(path: Path, df) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    df.to_csv(tmp, index=False)
+    df.to_csv(tmp, index=False, lineterminator="\n")
     os.replace(tmp, path)
 
 

@@ -141,7 +141,7 @@ def load_test(root: Path) -> pd.DataFrame:
         e["label"] = "P-plainobc-" + mm["pct"] + "pct-seed" + mm["seed"].fillna("0")
         e = e[~e.label.isin(set(d.label))]
         d = pd.concat([d, e], ignore_index=True)
-    # rows written before the C3._append dtype fix lost leading zeros of y / pred (parsed as integers): restore
+    # some stored rows lost the leading zeros of y / pred (strings parsed as integers when they were written): restore
     for c in ("y", "pred"):
         d[c] = [s.zfill(int(n)) for s, n in zip(d[c].astype(str), d.n_eval)]
         if (d[c].str.len() != d.n_eval).any():

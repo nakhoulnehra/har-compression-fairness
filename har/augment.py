@@ -1,8 +1,7 @@
 """Label-free shifted copies of HARTH windows ("older-like"): a crude, seeded stand-in for slower, smaller
-movement, used only as a diagnostic in the OPEX probe (accuracy and output KL on shifted inner-val windows).
-It is NOT HAR70+ data and never
-reads it: every function that takes Windows calls require_harth, and the result stays a HARTH
-Windows object.
+movement, used only as a diagnostic in opex.scoring.Probe (accuracy and output KL on shifted inner-val
+windows). It is NOT HAR70+ data and never reads it: every function that takes Windows calls require_harth,
+and the result stays a HARTH Windows object.
 
     time_stretch    speed s: the central round(128 s) samples of each channel, linearly resampled to
                     128 (s < 1 slows the movement down)
@@ -85,8 +84,8 @@ def older_like_windows(w: Windows, s: np.ndarray, a: np.ndarray) -> Windows:
 # and the thigh triplets are rotated independently: axis uniform on the unit sphere, angle ~ U(-15, 15)
 # degrees, x' = R x at every time step (gravity included, so the static postures change too). Rotation as
 # a wearable-data augmentation follows Um et al. (2017, ICMI); the +-15 degree bound is our a-priori choice,
-# not tuned. The functions above are unchanged; s and a are drawn exactly as by draw_older_like_params, the
-# rotation from two further, independent streams of the same seed.
+# not tuned. s and a are drawn exactly as by draw_older_like_params, the rotation from two further,
+# independent streams of the same seed.
 
 OLDER_LIKE_R3 = {**OLDER_LIKE, "rotation_deg": (-15.0, 15.0), "sensors": {"back": (0, 1, 2), "thigh": (3, 4, 5)},
                  "order": "time_stretch -> scale_movement -> rotate_sensors"}

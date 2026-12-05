@@ -6,7 +6,9 @@
   (`2.7.1+cu118`) on GPU machines. 2.7.1 is the newest PyTorch with a CUDA 11.8 build, which the university GPU
   machine (driver reporting CUDA 11.1) needs.
 - The full pinned environment, with every transitive dependency, is [requirements.txt](requirements.txt)
-  (`pip freeze`, CPU build of torch).
+  (`pip freeze`). It pins `torch==2.7.1` and adds PyTorch's CPU index, so it installs `2.7.1+cpu` on a CPU machine
+  and keeps an already installed `2.7.1+cu118` on a GPU machine.
+- All runs used Windows 11 (Windows PowerShell). On Linux / macOS only the virtual-environment commands differ.
 
 | Package | Version | Used by |
 |---|---|---|
@@ -29,20 +31,26 @@ The HARTH / HAR70+ part of `data/download.py` and `data/verify_checksums.py` use
 ```bash
 winget install --id Python.Python.3.11 --version 3.11.9 --scope user --source winget   # Windows, if needed
 py -3.11 -m venv .venv            # Linux/macOS: python3.11 -m venv .venv
-.venv/Scripts/activate            # Linux/macOS: source .venv/bin/activate
+.venv\Scripts\Activate.ps1        # cmd: .venv\Scripts\activate.bat; Git Bash: source .venv/Scripts/activate; Linux/macOS: source .venv/bin/activate
 pip install -r environment/requirements.txt
+python -c "import torch; print(torch.__version__)"                                     # 2.7.1+cpu
 ```
+
+If PowerShell refuses to run `Activate.ps1`, allow local scripts once with
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ### GPU install (CUDA 11.8 build of the same torch)
 
 ```bash
-py -3.11 -m venv .venv && .venv/Scripts/activate
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
-pip install numpy==2.4.6 pandas==3.1.1 scikit-learn==1.9.1 scipy==1.17.1 shap==0.51.0 xgboost==3.2.0 matplotlib==3.9.2 ucimlrepo==0.0.7 certifi==2026.10.23 pytest==9.2.0
+pip install -r environment/requirements.txt     # keeps 2.7.1+cu118, installs every other pinned package
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-Expect `2.7.1+cu118 11.8 True <GPU name>`. Do not install `requirements.txt` on a GPU machine: it pins the CPU build.
+Expect `2.7.1+cu118 11.8 True <GPU name>`. Install the CUDA build first: on a machine without torch,
+`requirements.txt` alone installs the CPU build.
 CUDA 11.x builds run on any driver >= 452.39 (Windows) / 450.80.02 (Linux) through CUDA minor-version compatibility.
 The GPU runners set `CUBLAS_WORKSPACE_CONFIG=:4096:8` and deterministic algorithms: results repeat on the same GPU but
 are not bit-identical across GPU models or to the CPU (every result row records `device`, `gpu_name`, `machine_name`).
@@ -72,8 +80,9 @@ python -m har.build_windows                          # window cache + results/ha
 python -m pytest har/tests lci/tests opex/tests -q
 ```
 
-`build_windows` rewrites `results/har-setup/` with identical content; on Windows pandas writes CRLF line endings, so
-check with `git diff --ignore-cr-at-eol --stat results/har-setup` (empty), then `git checkout -- results/har-setup`.
+`build_windows` rewrites `results/har-setup/` byte for byte (`git status` stays clean) and writes the window cache
+and `har-recording-stats.csv` (read by `opex.make_figures`) to `data/processed/har/`. The tests that use the real
+data are skipped when `data/raw/` or the window cache is missing; with both, all 235 run.
 
 ### 1. Model selection (HARTH only)
 
@@ -168,8 +177,10 @@ python -m lci.time_lci_phishing_components --seed 0
 ```
 
 The committed numbers were trained on aya-laptop (torch `2.7.1+cpu`). Training is not bit-identical across CPUs or
-torch builds, so a rerun elsewhere gives slightly different per-seed values (seed 0 on nakhoul-3050: LCI differs by
-up to 0.08 per model); the comparison with the paper is made on the 5-seed means.
+torch builds, so a rerun elsewhere gives slightly different per-seed values. The full 5-seed rerun on nakhoul-3050
+(2026-12-05; the same numbers with the CPU and the cu118 build of torch) gives LCI means within 0.034 of the committed
+ones (PTQ-4bit 0.695, Prune-30 / 50 / 70 % 0.873 / 0.813 / 0.739, KD 0.847; PTQ-8bit 0.981, one seed lower); the
+comparison with the paper is made on the 5-seed means.
 
 ### Smoke checks (about a minute each, outputs git-ignored)
 
