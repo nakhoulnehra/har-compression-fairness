@@ -42,7 +42,7 @@ ablations).
 |---|---|
 | [data/](data/) | `download.py` (HARTH, HAR70+, Phishing from UCI), `verify_checksums.py`, pinned SHA-256 hashes. Raw data go to `data/raw/` (git-ignored). |
 | [har/](har/) | HAR study code: data pipeline (`build_windows`), candidate models with every value cited to its paper (`models.py`), training, SHAP and LCI per subject, compression primitives (`compression.py`, `pruning.py`), statistics, and the stage scripts listed below. Tests in `har/tests/`. |
-| [opex/](opex/) | OPEX and its evaluation: method and Setting A baselines (`prune.py`), fold context and scoring (`context.py`, `scoring.py`), validation runs (`run_validation.py`), held-out test (`run_heldout.py`), per-activity LCI, tables (`analyze.py`) and figures (`make_figures.py`). Tests in `opex/tests/`. |
+| [opex/](opex/) | OPEX and its evaluation: method and Setting A baselines (`prune.py`), fold context and scoring (`context.py`, `scoring.py`), validation runs (`run_validation.py`), held-out test (`run_heldout.py`), per-activity LCI, tables (`analyze.py`) and figures (`make_figures.py`; article versions in `make_journal_figures.py`). Tests in `opex/tests/`. |
 | [lci/](lci/) | The LCI metric (`metric.py`) and its reproduction of Tulla et al. (2026) on Phishing Websites. Tests in `lci/tests/`. |
 | [results/](results/) | Every result file, one folder per experiment; [results/README.md](results/README.md) gives the key numbers of each file. Supporting experiments are in [results/supplementary/](results/supplementary/). |
 | [environment/](environment/) | [requirements.md](environment/requirements.md) (setup and every command), [requirements.txt](environment/requirements.txt) (pinned packages), [specs.md](environment/specs.md) (the three machines), [time.md](environment/time.md) (run times). |
@@ -85,14 +85,14 @@ about a minute. GPU stages take `--device cuda`. Times per machine: [environment
 | 6. Low-bit quantization (PTQ 4/3/2 bit, LAMP + refit) | `python -m har.run_diagnostic_low_bit --folds 0 1 2 3 4 --device cuda`, then `--analyze` | `results/har-diagnostic-low-bit/` |
 | 7. OPEX validation (pipeline, baselines, ablations, Setting B) | `python -m opex.run_validation --folds <k> --block {pipeline,baselines,ablations,settingB} --resume` | `results/paper-final/validation/` |
 | 8. OPEX held-out test | `python -m opex.run_heldout --folds <k> --sets A extra B --resume` | `results/paper-final/test/` |
-| 9. Per-activity LCI, tables, figures | `python -m opex.per_activity --folds <k>`, `python -m opex.analyze`, `python -m opex.make_figures` | `results/paper-final/{test,analysis,figures}/` |
+| 9. Per-activity LCI, tables, figures | `python -m opex.per_activity --folds <k>`, `python -m opex.analyze`, `python -m opex.make_figures`, `python -m opex.make_journal_figures` | `results/paper-final/{test,analysis,figures,figures-journal}/` |
 | 10. LCI reproduction on Phishing (supplementary) | `python -m lci.run_lci_phishing --seeds 0 1 2 3 4 --shap_seed 0` | `results/supplementary/lci-phishing-reproduction/` |
 
 Step 5 also trains the Park + KD 90 % models that step 7 scores (`ext:park_kd_9a`). `opex.per_activity` (step 9)
 computes no SHAP: it reads the SHAP cache that step 8 wrote, so it runs on the machine that ran step 8 for those
-folds. `opex.analyze` and `opex.make_figures` read only the committed CSVs and rebuild `analysis/` and `figures/`
-byte for byte from a fresh clone (after step 1). The exact per-machine commands (which folds ran where, worker
-splits) are in [environment/requirements.md](environment/requirements.md).
+folds. `opex.analyze`, `opex.make_figures` and `opex.make_journal_figures` read only the committed CSVs and rebuild
+`analysis/`, `figures/` and `figures-journal/` byte for byte from a fresh clone (after step 1). The exact per-machine
+commands (which folds ran where, worker splits) are in [environment/requirements.md](environment/requirements.md).
 
 ## Data
 

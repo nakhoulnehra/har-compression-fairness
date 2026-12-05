@@ -19,7 +19,7 @@
 | scikit-learn | 1.9.1 | `lci/data.py` (scaling, split), F1 metrics |
 | scipy | 1.17.1 | `har/data.py` (S006 decimation 100 -> 50 Hz, 20 Hz Butterworth low-pass), statistics |
 | xgboost | 3.2.0 | `har/train.py` (XGBoost reference in the model selection) |
-| matplotlib | 3.9.2 | `opex/analyze.py`, `opex/make_figures.py` |
+| matplotlib | 3.9.2 | `opex/analyze.py`, `opex/make_figures.py`, `opex/make_journal_figures.py` |
 | ucimlrepo | 0.0.7 | Phishing fetch in `data/download.py` |
 | certifi | 2026.10.23 | CA-bundle fallback for the Phishing fetch |
 | pytest | 9.2.0 | `har/tests/`, `lci/tests/`, `opex/tests/` |
@@ -163,6 +163,7 @@ python -m opex.per_activity --folds 2 3 4 --labels plain-obc   # nakhoul-3050: p
 python -m opex.per_activity --folds 2 3 4 --labels paper       # uni-2080
 python -m opex.analyze                                         # results/paper-final/analysis/
 python -m opex.make_figures                                    # results/paper-final/figures/
+python -m opex.make_journal_figures                            # results/paper-final/figures-journal/
 ```
 
 `opex.analyze` prints a reproduction check (OPEX here vs the same configuration in the earlier plain-OBC run): max
