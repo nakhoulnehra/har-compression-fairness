@@ -69,7 +69,7 @@ are not bit-identical across GPU models or to the CPU (every result row records 
 
 Run from the repository root inside the venv. `--machine-name` is written into every output file name (defaults to
 the host name); use the names in [specs.md](specs.md) to reproduce the published file names. Every long stage
-resumes with `--resume`. Times: [time.md](time.md).
+resumes with `--resume` (model selection and the noise floor reuse finished units without it). Times: [time.md](time.md).
 
 ### 0. Data and tests
 

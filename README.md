@@ -71,8 +71,8 @@ Tests that use the real data are skipped when `data/raw/` or the window cache is
 
 ## Reproducing the study
 
-Run from the repository root. Every long stage resumes with `--resume`, takes `--folds`, writes one CSV per fold and
-machine, and has a `--smoke` mode (tiny sizes, outputs to `*-smoke` folders or `--out`) that checks the pipeline in
+Run from the repository root. Every long stage resumes after an interruption (with `--resume`; model selection and
+the noise floor reuse finished units by themselves), takes `--folds`, writes one CSV per fold and machine, and has a `--smoke` mode (tiny sizes, outputs to `*-smoke` folders or `--out`) that checks the pipeline in
 about a minute. GPU stages take `--device cuda`. Times per machine: [environment/time.md](environment/time.md).
 
 | Step | Command | Output |
